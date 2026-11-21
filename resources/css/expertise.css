@@ -1,0 +1,340 @@
+#what-we-do {
+    padding-block: clamp(58px, 6vw, 96px);
+    background: color-mix(in srgb, var(--bits-orange) .6%, var(--bits-white));
+}
+
+#what-we-do .expertise-heading {
+    max-width: 790px;
+    margin: 0 auto 52px;
+    text-align: center;
+}
+
+#what-we-do .eyebrow {
+    margin: 0 0 16px;
+    color: var(--accent);
+}
+
+#what-we-do h2 {
+    margin: 0;
+    font-size: clamp(30px, 3.3vw, 46px);
+    font-weight: 500;
+    letter-spacing: -1.3px;
+    line-height: 1.2;
+}
+
+#what-we-do .expertise-tagline {
+    margin: 20px 0;
+    color: var(--accent);
+    font-size: clamp(16px, 1.5vw, 19px);
+    font-weight: 600;
+    line-height: 1.6;
+}
+
+#what-we-do .expertise-introduction {
+    max-width: 720px;
+    margin-inline: auto;
+    color: var(--muted);
+    font-size: 16px;
+    line-height: 1.8;
+}
+
+#what-we-do .expertise-introduction p {
+    margin: 0 0 12px;
+}
+
+#what-we-do .expertise-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 26px;
+}
+
+#what-we-do .expertise-card {
+    --expertise-accent: var(--bits-teal);
+    --expertise-ink: color-mix(in srgb, var(--expertise-accent) 55%, var(--bits-black));
+    min-width: 0;
+    min-height: 0;
+    border: 1px solid color-mix(in srgb, var(--bits-black) 9%, var(--bits-white));
+    border-radius: 16px;
+    background: var(--bits-white);
+    box-shadow: 0 2px 3px color-mix(in srgb, var(--bits-black) 2%, transparent), 0 12px 32px color-mix(in srgb, var(--bits-black) 3%, transparent);
+    transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+
+#what-we-do .expertise-card:nth-child(3n + 2) {
+    --expertise-accent: var(--bits-orange);
+}
+
+#what-we-do .expertise-card:nth-child(3n) {
+    --expertise-accent: var(--bits-cyan);
+}
+
+#what-we-do .expertise-card[open] {
+    border-color: color-mix(in srgb, var(--expertise-accent) 45%, var(--bits-white));
+    box-shadow: 0 3px 6px color-mix(in srgb, var(--bits-black) 2%, transparent), 0 16px 40px color-mix(in srgb, var(--bits-black) 5%, transparent);
+}
+
+#what-we-do .expertise-summary {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 360px;
+    padding: 32px;
+    border-radius: 15px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--expertise-accent) 3%, var(--bits-white)), var(--bits-white) 65%);
+    list-style: none;
+    cursor: pointer;
+    touch-action: manipulation;
+    overflow-wrap: anywhere;
+}
+
+#what-we-do .expertise-summary::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 32px;
+    width: 44px;
+    height: 2px;
+    background: var(--expertise-accent);
+}
+
+#what-we-do .expertise-summary::-webkit-details-marker {
+    display: none;
+}
+
+#what-we-do .expertise-summary::marker {
+    content: '';
+}
+
+#what-we-do .expertise-summary:focus-visible {
+    outline: 3px solid var(--expertise-ink);
+    outline-offset: 4px;
+}
+
+#what-we-do .expertise-card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+#what-we-do .expertise-card-index {
+    color: color-mix(in srgb, var(--bits-black) 40%, var(--bits-white));
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 1.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+#what-we-do .expertise-icon {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border: 1px solid color-mix(in srgb, var(--expertise-accent) 20%, var(--bits-white));
+    border-radius: 12px;
+    color: var(--expertise-ink);
+    background: color-mix(in srgb, var(--expertise-accent) 7%, var(--bits-white));
+}
+
+#what-we-do .expertise-icon svg {
+    width: 25px;
+    height: 25px;
+}
+
+#what-we-do .expertise-summary h3 {
+    margin: 26px 0 14px;
+    color: color-mix(in srgb, var(--bits-black) 88%, var(--bits-white));
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -.6px;
+    line-height: 1.35;
+}
+
+#what-we-do .expertise-description {
+    display: block;
+    margin-bottom: 28px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.75;
+}
+
+#what-we-do .expertise-interaction {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid color-mix(in srgb, var(--bits-black) 7%, var(--bits-white));
+    color: var(--expertise-ink);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#what-we-do .expertise-indicator {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid color-mix(in srgb, var(--expertise-accent) 25%, var(--bits-white));
+    border-radius: 50%;
+    background: var(--bits-white);
+    transition: background .2s ease, color .2s ease, border-color .2s ease;
+}
+
+#what-we-do .expertise-card[open] .expertise-indicator {
+    border-color: var(--expertise-ink);
+    background: var(--expertise-ink);
+    color: var(--bits-white);
+}
+
+#what-we-do .expertise-indicator svg {
+    width: 15px;
+    height: 15px;
+    transition: transform .2s ease;
+}
+
+#what-we-do .expertise-less,
+#what-we-do .expertise-card[open] .expertise-explore {
+    display: none;
+}
+
+#what-we-do .expertise-card[open] .expertise-less {
+    display: inline;
+}
+
+#what-we-do .expertise-card[open] .expertise-indicator svg {
+    transform: rotate(45deg);
+}
+
+#what-we-do .expertise-capabilities {
+    overflow: hidden;
+    border-radius: 0 0 15px 15px;
+    background: color-mix(in srgb, var(--expertise-accent) 2%, var(--bits-white));
+}
+
+#what-we-do .expertise-capabilities-inner {
+    margin: 0 32px;
+    padding: 24px 0 28px;
+    border-top: 1px solid color-mix(in srgb, var(--expertise-accent) 16%, var(--bits-white));
+}
+
+#what-we-do .expertise-capabilities-label {
+    margin: 0 0 14px;
+    color: var(--expertise-ink);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+}
+
+#what-we-do .expertise-capabilities ul {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+#what-we-do .expertise-capabilities li {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding-block: 12px;
+    border-bottom: 1px solid color-mix(in srgb, var(--bits-black) 6%, var(--bits-white));
+}
+
+#what-we-do .expertise-capabilities li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+#what-we-do .expertise-bullet {
+    width: 14px;
+    height: 23px;
+}
+
+#what-we-do .expertise-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px 36px;
+    margin-top: 44px;
+    padding: 34px;
+    border: 1px solid var(--accent);
+    border-radius: 16px;
+    background: var(--accent);
+    color: var(--bits-white);
+}
+
+#what-we-do .expertise-cta > div {
+    flex: 1 1 480px;
+}
+
+#what-we-do .expertise-cta h3 {
+    margin: 0 0 10px;
+    font-size: clamp(21px, 2vw, 26px);
+    font-weight: 500;
+    letter-spacing: -.5px;
+    line-height: 1.4;
+}
+
+#what-we-do .expertise-cta p {
+    max-width: 660px;
+    margin: 0;
+    color: var(--bits-white);
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+#what-we-do .expertise-cta .button:focus-visible {
+    outline-color: var(--bits-white);
+}
+
+#contact {
+    scroll-margin-top: 32px;
+}
+
+@media (min-width: 640px) {
+    #what-we-do .expertise-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #what-we-do .expertise-summary {
+        min-height: 410px;
+    }
+}
+
+@media (min-width: 1200px) {
+    #what-we-do .expertise-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    #what-we-do .expertise-card:hover {
+        border-color: color-mix(in srgb, var(--expertise-accent) 40%, var(--bits-white));
+        box-shadow: 0 3px 6px color-mix(in srgb, var(--bits-black) 2%, transparent), 0 16px 40px color-mix(in srgb, var(--bits-black) 5%, transparent);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    #what-we-do .expertise-card:hover {
+        transform: translateY(-2px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #what-we-do .expertise-card,
+    #what-we-do .expertise-indicator,
+    #what-we-do .expertise-indicator svg {
+        transition: none;
+    }
+}

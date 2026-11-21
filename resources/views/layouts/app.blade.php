@@ -8,6 +8,9 @@
         <meta name="theme-color" content="#02AEB9">
         <title>@yield('title', 'BITS')</title>
         @fonts('instrument-sans')
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="icon" type="image/svg+xml" href="{{ asset('images/bits-logo.svg') }}">
     </head>

@@ -5,12 +5,26 @@
         <span class="brand-name">BITS<span class="brand-dot">.</span></span>
     </a>
     <p class="footer-company-name">Business Innovation &amp;<br>Technology Solutions</p>
+    <div class="footer-socials" role="group" aria-label="BITS social media">
+        @foreach (['instagram' => 'Instagram', 'youtube' => 'YouTube'] as $network => $label)
+            @if (config('company.'.$network.'_url'))
+                <a class="footer-social-icon" href="{{ config('company.'.$network.'_url') }}" target="_blank" rel="noopener noreferrer" aria-label="BITS on {{ $label }} (opens in a new tab)">
+                    @include('partials.social-icon', ['name' => $network])
+                </a>
+            @else
+                <span class="footer-social-icon" role="img" aria-label="{{ $label }}">
+                    @include('partials.social-icon', ['name' => $network])
+                </span>
+            @endif
+        @endforeach
     </div>
-    <address class="footer-contact" aria-label="BITS contact details">
+    </div>
+    <address class="footer-contact" id="contact" tabindex="-1" aria-label="BITS contact details">
         <div>
             <span class="footer-contact-label">Phone</span>
             @if(config('company.phone'))
-                <a href="tel:{{ preg_replace('/[^+0-9]/', '', config('company.phone')) }}">{{ config('company.phone') }}</a>
+                <a href="tel:{{ preg_replace('/[^+0-9]/', '', config('company.phone')) }}"> +{{ 
+                config('company.phone') }}</a>
             @else
                 <span>Phone number coming soon</span>
             @endif

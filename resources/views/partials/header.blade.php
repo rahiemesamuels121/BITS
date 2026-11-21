@@ -1,11 +1,10 @@
-<div class="utility-bar">
-    <span>Better flow. Better service.</span>
-    <a href="{{ url('/#what-we-do') }}">Explore BITS <span aria-hidden="true">→</span></a>
-</div>
 <header class="top-nav{{ request()->is('/') ? ' home-top-nav' : '' }}">
     <a class="brand" href="{{ url('/') }}" aria-label="BITS home">
         @include('partials.brand-mark')
-        <span class="brand-name">Business Innovation & Technology Solutions<span class="brand-dot">.</span></span>
+        <div class="brand-copy">
+            <span class="brand-name">Business Innovation<span class="brand-dot">.</span></span>
+            <p class="brand-tagline">&amp; Technology Solutions</p>
+        </div>
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-navigation" data-menu-toggle>
         <span class="sr-only">Toggle navigation</span>
