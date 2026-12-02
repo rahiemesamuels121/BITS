@@ -14,6 +14,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->routeIs('loans.apply', 'loans.store')
+            ? route('loans.signup')
+            : route('login'));
         $middleware->append(SecurityHeaders::class);
         $middleware->web(append: [EnsureAccountIsActive::class]);
     })

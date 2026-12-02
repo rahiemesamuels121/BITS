@@ -4,8 +4,8 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-test('the homepage renders five collapsed expertise cards and links to its existing contact details', function () {
-    $response = $this->get(route('home'));
+test('the What We Do page renders five collapsed expertise cards and links to its existing contact details', function () {
+    $response = $this->get(route('what-we-do'));
 
     $response->assertOk()
         ->assertSeeText('Our Areas of Expertise')
@@ -40,7 +40,7 @@ test('expertise content is escaped when rendered', function () {
         'capabilities' => ['<script>unsafeCapability()</script>'],
     ]]]);
 
-    $this->get(route('home'))->assertOk()
+    $this->get(route('what-we-do'))->assertOk()
         ->assertSee('<script>unsafeTitle()</script>')
         ->assertSee('<img src=x onerror=unsafeDescription()>')
         ->assertSee('<script>unsafeCapability()</script>')

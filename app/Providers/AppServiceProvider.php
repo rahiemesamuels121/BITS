@@ -27,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Form::class, FormPolicy::class);
+        Gate::define('review-loan-applications', fn (User $user) => $user->isAdmin());
         Gate::define('manage-clients', fn (User $user) => $user->isAdmin());
         Gate::define('manage-contracts', fn (User $user) => $user->isAdmin());
         RateLimiter::for('login', fn (Request $request) => Limit::perMinute(20)->by($request->ip()));

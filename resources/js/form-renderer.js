@@ -20,6 +20,67 @@ export function fieldVisible(field, answers, visibility) {
     return false;
 }
 
+function initialiseSteps(form, wrappers, fields) {
+    const list = form.querySelector('.fr-fields');
+    const steps = [];
+    for (const wrapper of wrappers) {
+        if (!steps.length || fields.get(wrapper.dataset.renderField).type === 'heading') {
+            const step = element('div', 'fr-step');
+            list.append(step);
+            steps.push(step);
+        }
+        steps.at(-1).append(wrapper);
+    }
+    if (steps.length < 2) return;
+
+    const progress = element('progress');
+    progress.max = steps.length;
+    const count = element('span');
+    const label = element('label', 'fr-step-progress');
+    label.tabIndex = -1;
+    label.append(count, progress);
+    list.before(label);
+
+    const submit = form.querySelector('.fr-submit');
+    const submitContent = [...submit.childNodes];
+    const back = element('button', 'admin-button', 'Back');
+    back.type = 'button';
+    const actions = element('div', 'fr-step-actions');
+    submit.before(actions);
+    actions.append(back, submit);
+    form.noValidate = true;
+
+    let current;
+    function show(step, focus = true) {
+        current = steps.indexOf(step);
+        steps.forEach(panel => { panel.hidden = panel !== step; });
+        count.textContent = `Step ${current + 1} of ${steps.length}`;
+        progress.value = current + 1;
+        back.hidden = current === 0;
+        submit.replaceChildren(...(current === steps.length - 1 ? submitContent : ['Continue']));
+        if (focus) label.focus();
+    }
+
+    back.addEventListener('click', () => show(steps[current - 1]));
+    show(steps.find(step => step.querySelector('.fr-field-error')) ?? steps[0], false);
+
+    return function readyToSubmit() {
+        const last = current === steps.length - 1;
+        const scope = last ? form : steps[current];
+        const invalid = [...scope.querySelectorAll('input, select, textarea')]
+            .find(control => control.willValidate && !control.validity.valid);
+        if (invalid) {
+            const step = invalid.closest('.fr-step');
+            if (step && step.hidden) show(step);
+            invalid.focus();
+            invalid.reportValidity();
+            return false;
+        }
+        if (!last) show(steps[current + 1]);
+        return last;
+    };
+}
+
 export function initialiseRenderer(form) {
     if (form.dataset.rendererReady) return;
     let schema;
@@ -27,6 +88,7 @@ export function initialiseRenderer(form) {
     form.dataset.rendererReady = 'true';
     const wrappers = [...form.querySelectorAll('[data-render-field]')];
     const fields = new Map(schema.fields.map(field => [field.field_key, field]));
+    const stepsReady = form.classList.contains('fr-layout-steps') ? initialiseSteps(form, wrappers, fields) : null;
     const answers = () => {
         const result = {};
         wrappers.forEach(wrapper => {
@@ -88,6 +150,7 @@ export function initialiseRenderer(form) {
         update();
         form.querySelectorAll('input[type="file"]:not(:disabled)').forEach(validateFile);
         form.querySelectorAll('input[type="tel"]:not(:disabled)').forEach(validatePhone);
+        if (stepsReady && !stepsReady()) { event.preventDefault(); return; }
         if (!form.reportValidity()) { event.preventDefault(); return; }
         if (form.dataset.preview === 'true') {
             event.preventDefault();

@@ -1,16 +1,32 @@
 <?php
 
+use App\Http\Controllers\Auth\ApplicantRegistrationController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ClientResponseController;
 use App\Http\Controllers\ContractController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Forms\FormOptionSourceController;
+use App\Http\Controllers\LoanApplicationController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('home');
-})->name('home');
+require __DIR__.'/gpa.php';
+
+Route::view('/what-we-do', 'what-we-do')->name('what-we-do');
+
+Route::get('/loan-application/sign-up', [ApplicantRegistrationController::class, 'create'])->name('loans.signup');
+Route::post('/loan-application/sign-up', [ApplicantRegistrationController::class, 'store'])
+    ->middleware(['guest', 'throttle:login'])->name('loans.register');
+Route::get('/loan-application', [LoanApplicationController::class, 'create'])->middleware('auth')->name('loans.apply');
+Route::post('/loan-application', [LoanApplicationController::class, 'store'])->middleware(['auth', 'throttle:form-submissions'])->name('loans.store');
+Route::redirect('/forms/public/loan-application', '/loan-application');
+Route::middleware(['auth', 'can:review-loan-applications'])->group(function () {
+    Route::get('/loan-review', [LoanApplicationController::class, 'index'])->name('loans.index');
+    Route::get('/loan-review/{reference}', [LoanApplicationController::class, 'show'])->whereUlid('reference')->name('loans.show');
+    Route::redirect('/dashboard/loan-applications', '/loan-review');
+    Route::get('/dashboard/loan-applications/{reference}', fn (string $reference) => to_route('loans.show', $reference))->whereUlid('reference');
+});
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('auth')
@@ -29,6 +45,10 @@ Route::get('/dashboard/my-contracts', [DashboardController::class, 'contracts'])
 Route::get('/login', [AuthenticatedSessionController::class, 'create'])
     ->middleware('guest')
     ->name('login');
+Route::middleware(['guest', 'throttle:login'])->group(function () {
+    Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
+    Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
+});
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])
     ->middleware(['guest', 'throttle:login'])
     ->name('login.store');

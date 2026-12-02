@@ -15,6 +15,13 @@ class Role extends Model
 
     public const string STAFF = 'staff';
 
+    public const string APPLICANT = 'applicant';
+
+    public static function applicant(): self
+    {
+        return self::firstOrCreate(['code' => self::APPLICANT], ['name' => 'Applicant']);
+    }
+
     /** @return HasMany<User, $this> */
     public function users(): HasMany
     {

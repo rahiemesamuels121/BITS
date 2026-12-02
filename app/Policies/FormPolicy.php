@@ -3,18 +3,23 @@
 namespace App\Policies;
 
 use App\Models\Form;
+use App\Models\Role;
 use App\Models\User;
 
 class FormPolicy
 {
     public function viewAny(User $user): bool
     {
-        return true;
+        if ($user->role_id === null) {
+            return $user->google_id === null;
+        }
+
+        return $user->role->code !== Role::APPLICANT;
     }
 
     public function create(User $user): bool
     {
-        return true;
+        return $this->viewAny($user);
     }
 
     public function view(User $user, Form $form): bool

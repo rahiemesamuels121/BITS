@@ -12,7 +12,7 @@ class SecurityHeadersTest extends TestCase
 
     public function test_security_headers_are_set_on_public_responses(): void
     {
-        $this->get(route('home'))->assertOk()
+        $this->get(route('what-we-do'))->assertOk()
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('X-Frame-Options', 'DENY')
             ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
@@ -40,7 +40,7 @@ class SecurityHeadersTest extends TestCase
     public function test_hsts_is_only_sent_for_production_https_requests(): void
     {
         $this->app->detectEnvironment(fn () => 'production');
-        $this->get('http://example.com/')->assertHeaderMissing('Strict-Transport-Security');
-        $this->get('https://example.com/')->assertHeader('Strict-Transport-Security', 'max-age=31536000');
+        $this->get('http://example.com/what-we-do')->assertHeaderMissing('Strict-Transport-Security');
+        $this->get('https://example.com/what-we-do')->assertHeader('Strict-Transport-Security', 'max-age=31536000');
     }
 }

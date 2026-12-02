@@ -1,6 +1,6 @@
 <footer class="site-footer">
     <div class="footer-identity">
-    <a class="brand" href="{{ url('/') }}" aria-label="BITS home">
+    <a class="brand" href="{{ route('what-we-do') }}" aria-label="BITS home">
         @include('partials.brand-mark')
         <span class="brand-name">BITS<span class="brand-dot">.</span></span>
     </a>

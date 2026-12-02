@@ -31,7 +31,7 @@
 
             @if ($errors->any())
                 <div class="auth-error-summary" role="alert">
-                    Please check your details and try again.
+                    {{ $errors->first('google') ?: 'Please check your details and try again.' }}
                 </div>
             @endif
 
@@ -86,7 +86,12 @@
                 </button>
             </form>
 
-            <p class="auth-help">Need access? Contact your account administrator.</p>
+            @if(config('services.google.client_id') && config('services.google.client_secret'))
+                <a class="button button-secondary auth-submit" href="{{ route('google.redirect', request()->query('from') === 'loan' ? ['from' => 'loan'] : []) }}">Continue with Google</a>
+                <p class="auth-help">New here? Your first Google sign-in creates your account.</p>
+            @else
+                <p class="auth-help">Need access? Contact your account administrator.</p>
+            @endif
         @endauth
     </section>
 @endsection

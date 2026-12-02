@@ -3,6 +3,8 @@ import './forms.js';
 import './session-security.js';
 import './page-loading.js';
 import './contract-assignments.js';
+import './gpa.js';
+import './gpa-application.js';
 
 const menuToggle = document.querySelector('[data-menu-toggle]');
 const navigation = document.querySelector('#site-navigation');

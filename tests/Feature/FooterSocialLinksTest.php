@@ -7,7 +7,7 @@ uses(TestCase::class);
 test('the footer displays labelled social icons without placeholder links when profiles are missing', function () {
     config(['company.instagram_url' => null, 'company.youtube_url' => null]);
 
-    $response = $this->get(route('home'));
+    $response = $this->get(route('what-we-do'));
 
     $response->assertOk()
         ->assertSee('role="img" aria-label="Instagram"', false)
@@ -22,7 +22,7 @@ test('the footer links to configured social profiles in safely opened new tabs',
         'company.youtube_url' => 'https://www.youtube.com/@bits_example',
     ]);
 
-    $response = $this->get(route('home'));
+    $response = $this->get(route('what-we-do'));
 
     $response->assertOk()
         ->assertSee('href="https://www.instagram.com/bits_example" target="_blank" rel="noopener noreferrer"', false)
