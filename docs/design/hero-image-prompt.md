@@ -1,4 +1,4 @@
-# BITS hero image
+# GPA hero image
 
 Asset: `public/images/bits-service-team.png`
 

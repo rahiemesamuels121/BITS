@@ -169,8 +169,7 @@ class FormBuilderTest extends TestCase
         ]);
 
         $this->actingAs($owner)->putJson(route('forms.update', $form), $payload)
-            ->assertUnprocessable()
-            ->assertJsonValidationErrors('fields.0.option_source');
+            ->assertForbidden();
         $this->assertDatabaseCount('form_fields', 0);
 
         $admin = User::factory()->for(Role::query()->where('code', Role::ADMIN)->sole())->create();
@@ -189,7 +188,7 @@ class FormBuilderTest extends TestCase
 
     public function test_the_farmer_registration_workflow_stores_typed_answers_and_exports_them(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $this->actingAs($owner)->get(route('forms.index'))->assertOk()->assertSee('Form Management');
         $this->post(route('forms.store'), ['title' => 'Farmer Registration', 'description' => 'Tell us about your farm.'])->assertRedirect();
         $form = $owner->forms()->sole();
@@ -217,7 +216,7 @@ class FormBuilderTest extends TestCase
 
     public function test_distinct_forms_share_the_same_submission_table(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $first = $this->publish($this->makeForm($owner));
         $second = $this->publish($this->makeForm($owner, [$this->field('contact_email', 'email'), $this->field('consent', 'boolean')]));
         $this->submit($first, ['full_name' => 'John Brown'])->assertRedirect();
@@ -231,7 +230,7 @@ class FormBuilderTest extends TestCase
 
     public function test_published_forms_use_immutable_snapshots_and_preserve_historical_answers(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner));
         $oldVersion = $form->current_published_version_id;
         $this->submit($form, ['full_name' => 'Historical Name'])->assertRedirect();
@@ -252,7 +251,7 @@ class FormBuilderTest extends TestCase
 
     public function test_unchanged_publications_reuse_a_version_and_models_cannot_mutate_snapshots(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner));
         $form = $this->publish($form);
         $this->assertDatabaseCount('form_versions', 1);
@@ -262,7 +261,7 @@ class FormBuilderTest extends TestCase
 
     public function test_required_numeric_and_option_validation_reject_invalid_answers_and_unknown_keys(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner, [$this->field(), $this->field('age', 'number', ['validation_rules' => ['min' => 18, 'max' => 120]]), $this->field('parish', 'radio', ['options' => ['Kingston']])]));
         $this->submit($form, ['age' => 12, 'parish' => 'Unknown'])->assertUnprocessable()->assertJsonValidationErrors('answers.full_name');
         $this->submit($form, ['full_name' => 'Jane', 'age' => 12, 'parish' => 'Kingston'])->assertUnprocessable()->assertJsonValidationErrors('answers.age');
@@ -273,7 +272,7 @@ class FormBuilderTest extends TestCase
 
     public function test_hidden_conditional_answers_are_discarded_and_visible_questions_are_required(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $fields = [$this->field('employed', 'radio', ['options' => ['Yes', 'No']]), $this->field('employer', 'text', ['conditional_rules' => ['field' => 'employed', 'operator' => 'equals', 'value' => 'Yes']])];
         $form = $this->publish($this->makeForm($owner, $fields));
         $this->submit($form, ['employed' => 'Yes'])->assertUnprocessable()->assertJsonValidationErrors('answers.employer');
@@ -283,7 +282,7 @@ class FormBuilderTest extends TestCase
 
     public function test_checkbox_contains_and_not_equals_conditions_work(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner, [$this->field('crops', 'checkboxes', ['options' => ['Tomatoes', 'Carrots']]), $this->field('details', 'text', ['conditional_rules' => ['field' => 'crops', 'operator' => 'contains', 'value' => 'Tomatoes']]), $this->field('other', 'text', ['conditional_rules' => ['field' => 'crops', 'operator' => 'not_equals', 'value' => 'Carrots']])]));
         $this->submit($form, ['crops' => ['Carrots']])->assertRedirect();
         $this->submit($form, ['crops' => ['Tomatoes']])->assertUnprocessable()->assertJsonValidationErrors('answers.details');
@@ -292,7 +291,7 @@ class FormBuilderTest extends TestCase
 
     public function test_other_users_cannot_edit_read_export_or_duplicate_private_forms(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner));
         $this->submit($form, ['full_name' => 'Private person'])->assertRedirect();
         $submission = $form->submissions()->sole();
@@ -304,12 +303,12 @@ class FormBuilderTest extends TestCase
         $this->get(route('forms.submissions.show', [$form, $submission]))->assertForbidden();
         $this->get(route('forms.index'))->assertDontSee('Farmer Registration');
         Auth::logout();
-        $this->get(route('forms.index'))->assertRedirect(route('login'));
+        $this->get(route('forms.index'))->assertRedirect(route('admin.login'));
     }
 
     public function test_duplication_copies_fields_and_settings_but_not_versions_or_submissions(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner, settings: ['submit_text' => 'Register now']));
         $this->submit($form, ['full_name' => 'First response'])->assertRedirect();
         $this->post(route('forms.duplicate', $form))->assertRedirect();
@@ -325,7 +324,7 @@ class FormBuilderTest extends TestCase
 
     public function test_unpublishing_archiving_and_deleted_forms_stop_public_access(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner));
         $this->post(route('forms.unpublish', $form))->assertRedirect();
         $this->get(route('public-forms.show', $form->slug))->assertStatus(410);
@@ -338,7 +337,7 @@ class FormBuilderTest extends TestCase
 
     public function test_submission_limits_are_enforced_and_the_last_success_still_shows_confirmation(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner, settings: ['max_submissions' => 1]));
         $this->submit($form, ['full_name' => 'First person'])->assertRedirect();
         $this->get(route('public-forms.show', $form->slug))->assertOk()->assertSee('Response recorded');
@@ -348,7 +347,7 @@ class FormBuilderTest extends TestCase
 
     public function test_authentication_and_one_response_per_user_settings_are_enforced(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner, settings: ['require_authentication' => true, 'one_per_user' => true]));
         Auth::logout();
         $this->get(route('public-forms.show', $form->slug))->assertRedirect(route('login'));
@@ -361,7 +360,7 @@ class FormBuilderTest extends TestCase
     public function test_files_are_private_authorized_and_removed_when_a_response_is_deleted(): void
     {
         Storage::fake('local');
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner, [$this->field('proof', 'file', ['validation_rules' => ['allowed_types' => ['pdf'], 'max_size' => 100]])]));
         $this->post(route('public-forms.submit', $form->slug), ['version_id' => $form->current_published_version_id, 'answers' => ['proof' => UploadedFile::fake()->create('report.pdf', 20, 'application/pdf')]])->assertRedirect();
         $submission = $form->submissions()->sole();
@@ -378,7 +377,7 @@ class FormBuilderTest extends TestCase
     public function test_executable_extensions_wrong_mime_types_and_oversize_uploads_are_rejected(): void
     {
         Storage::fake('local');
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner, [$this->field('proof', 'file', ['validation_rules' => ['allowed_types' => ['pdf'], 'max_size' => 100]])]));
         foreach ([UploadedFile::fake()->create('script.php', 1, 'application/pdf'), UploadedFile::fake()->create('wrong.pdf', 1, 'text/plain'), UploadedFile::fake()->create('large.pdf', 200, 'application/pdf')] as $upload) {
             $this->from(route('public-forms.show', $form->slug))->post(route('public-forms.submit', $form->slug), ['version_id' => $form->current_published_version_id, 'answers' => ['proof' => $upload]])->assertSessionHasErrors('answers.proof');
@@ -389,7 +388,7 @@ class FormBuilderTest extends TestCase
 
     public function test_empty_or_invalid_schemas_cannot_be_published_and_stale_drafts_cannot_overwrite(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = app(FormService::class)->create($owner, 'Empty form');
         $this->actingAs($owner)->postJson(route('forms.publish', $form), ['revision' => 0])->assertUnprocessable()->assertJsonValidationErrors('fields');
         $payload = $this->payload($form, [$this->field()]);
@@ -401,7 +400,7 @@ class FormBuilderTest extends TestCase
 
     public function test_duplicate_keys_forward_conditions_and_unsafe_file_types_are_rejected(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = app(FormService::class)->create($owner, 'Validation');
         $this->actingAs($owner);
         $this->putJson(route('forms.update', $form), $this->payload($form, [$this->field(), $this->field()]))->assertUnprocessable();
@@ -414,7 +413,7 @@ class FormBuilderTest extends TestCase
 
     public function test_export_escapes_spreadsheet_formulas_and_filters_are_applied(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner));
         $this->submit($form, ['full_name' => '=HYPERLINK("https://example.com")'])->assertRedirect();
         $this->submit($form, ['full_name' => 'Ordinary response'])->assertRedirect();
@@ -427,7 +426,7 @@ class FormBuilderTest extends TestCase
 
     public function test_labels_are_escaped_and_preview_requests_do_not_create_responses(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->makeForm($owner, [$this->field(extra: ['label' => '<script>alert(1)</script>'])]);
         $this->get(route('forms.preview', $form))->assertOk()->assertDontSee('<script>alert(1)</script>', false);
         $this->assertDatabaseCount('form_submissions', 0);
@@ -435,7 +434,7 @@ class FormBuilderTest extends TestCase
 
     public function test_deadlines_and_response_settings_apply_only_after_publication(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner));
         $this->putJson(route('forms.update', $form), $this->payload($form, [$this->field()], ['accept_responses' => false]))->assertOk();
         $this->get(route('public-forms.show', $form->slug))->assertOk();
@@ -448,7 +447,7 @@ class FormBuilderTest extends TestCase
 
     public function test_remaining_field_types_validate_and_defaults_are_checked(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner, [
             $this->field('section', 'heading', ['required' => false]),
             $this->field('instructions', 'description', ['required' => false]),
@@ -465,7 +464,7 @@ class FormBuilderTest extends TestCase
 
     public function test_analytics_aggregate_real_numeric_and_choice_answers(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = $this->publish($this->makeForm($owner, [$this->field('age', 'number'), $this->field('parish', 'select', ['options' => ['Kingston', 'Clarendon']]), $this->field('crops', 'checkboxes', ['options' => ['Tomatoes', 'Carrots']])]));
         $this->submit($form, ['age' => 10, 'parish' => 'Kingston', 'crops' => ['Tomatoes', 'Carrots']])->assertRedirect();
         $this->submit($form, ['age' => 30, 'parish' => 'Kingston', 'crops' => ['Tomatoes']])->assertRedirect();
@@ -479,7 +478,7 @@ class FormBuilderTest extends TestCase
 
     public function test_public_submission_rate_limits_and_honeypots_are_enforced(): void
     {
-        $form = $this->publish($this->makeForm(User::factory()->create()));
+        $form = $this->publish($this->makeForm(User::factory()->admin()->create()));
         $this->postJson(route('public-forms.submit', $form->slug), ['version_id' => $form->current_published_version_id, 'answers' => ['full_name' => 'Bot'], 'website' => 'spam'])->assertUnprocessable()->assertJsonValidationErrors('website');
         for ($attempt = 0; $attempt < 19; $attempt++) {
             $this->submit($form, [])->assertUnprocessable();
@@ -500,7 +499,7 @@ class FormBuilderTest extends TestCase
 
     public function test_numeric_conditions_and_custom_validation_messages_are_respected(): void
     {
-        $form = $this->publish($this->makeForm(User::factory()->create(), [$this->field('rating', 'number'), $this->field('reason', 'text', ['conditional_rules' => ['field' => 'rating', 'operator' => 'equals', 'value' => '1.0'], 'validation_rules' => ['message' => 'Please explain your rating.']])]));
+        $form = $this->publish($this->makeForm(User::factory()->admin()->create(), [$this->field('rating', 'number'), $this->field('reason', 'text', ['conditional_rules' => ['field' => 'rating', 'operator' => 'equals', 'value' => '1.0'], 'validation_rules' => ['message' => 'Please explain your rating.']])]));
         $response = $this->submit($form, ['rating' => '1.0'])->assertUnprocessable()->assertJsonValidationErrors('answers.reason');
         $this->assertSame('Please explain your rating.', $response->json('errors')['answers.reason'][0]);
     }

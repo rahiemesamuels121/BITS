@@ -11,7 +11,7 @@ Route::get('/', [GpaPublicController::class, 'home'])->name('home');
 Route::name('gpa.')->group(function () {
     Route::view('/who-we-are', 'gpa.about')->name('about');
     Route::view('/contact-us', 'gpa.contact')->name('contact');
-    Route::view('/our-services', 'gpa.services')->name('services');
+    Route::get('/our-services', [GpaPublicController::class, 'services'])->name('services');
     Route::view('/certificate', 'gpa.certificate')->name('certificate');
     Route::get('/our-programs', [GpaPublicController::class, 'programs'])->name('programs');
     Route::get('/program-details/{program}', [GpaPublicController::class, 'program'])->whereNumber('program')->name('program');
@@ -21,11 +21,12 @@ Route::name('gpa.')->group(function () {
         Route::get('/gpa/login', [GpaAccountController::class, 'login'])->name('login');
         Route::post('/gpa/login', [GpaAccountController::class, 'authenticate'])->middleware('throttle:10,1,gpa-login')->name('authenticate');
         Route::get('/register', [GpaAccountController::class, 'registration'])->name('register');
-        Route::post('/register', [GpaAccountController::class, 'store'])->middleware('throttle:10,1,gpa-registration')->name('store');
+        Route::post('/register', [GpaAccountController::class, 'store'])->middleware('throttle:10,1,gpa-registration')->middleware('guest')->name('store');
         Route::view('/verify-email', 'gpa.verify-email')->name('verify-email');
         Route::view('/forgot-password', 'gpa.not-found', [], 404)->name('forgot-password');
         Route::post('/gpa/logout', [GpaAccountController::class, 'logout'])->name('logout');
-        Route::get('/gpa/dashboard', [GpaAccountController::class, 'dashboard'])->middleware(RequireGpaAccount::class.':-1,2')->name('dashboard');
+        Route::get('/gpa/dashboard', [GpaAccountController::class, 'dashboard'])->middleware(RequireGpaAccount::class)->name('dashboard');
+        Route::get('/gpa/programmes', [GpaAccountController::class, 'programs'])->middleware(RequireGpaAccount::class)->name('programs');
     });
 
     Route::middleware(RequireGpaAccount::class)->name('program-registration.')->group(function () {
@@ -41,7 +42,7 @@ Route::name('gpa.')->group(function () {
             Route::post('/work-and-travel-registration', [GpaWorkAndTravelController::class, 'store'])->middleware('throttle:10,1,gpa-work-and-travel')->name('store');
             Route::get('/dashboard/work-and-travel', [GpaWorkAndTravelController::class, 'progress'])->name('progress');
         });
-        Route::middleware(RequireGpaAccount::class.':-1,2')->group(function () {
+        Route::middleware(RequireGpaAccount::class)->group(function () {
             Route::get('/workandtravel-application-readonly', [GpaWorkAndTravelController::class, 'review'])->name('review');
             Route::get('/workandtravel-application-readonly/pdf', [GpaWorkAndTravelController::class, 'download'])->name('download');
         });

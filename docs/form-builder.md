@@ -1,4 +1,4 @@
-# BITS dynamic forms and data collection
+# GPA dynamic forms and data collection
 
 ## Open the module
 

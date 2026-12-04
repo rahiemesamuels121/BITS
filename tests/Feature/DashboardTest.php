@@ -56,7 +56,7 @@ class DashboardTest extends TestCase
         $removed->update(['status' => 'published']);
         $removed->delete();
 
-        $this->actingAs($admin)->get(route('dashboard'))->assertOk()
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
             ->assertViewHas('stats', ['active_clients' => 2, 'inactive_clients' => 1, 'active_contracts' => 3, 'inactive_contracts' => 1, 'published_forms' => 1])
             ->assertViewHas('formStatusCounts', ['published' => 1, 'draft' => 1, 'archived' => 1])
             ->assertSee('Client status')->assertSee('Contract status')->assertSee('Form publishing status')
@@ -65,28 +65,17 @@ class DashboardTest extends TestCase
             ->assertDontSee('Deleted published form')->assertDontSee('Demo data');
     }
 
-    public function test_staff_workspace_dashboard_keeps_its_existing_data_scope_and_permissions(): void
+    public function test_staff_accounts_cannot_access_administration(): void
     {
         $this->seed(RoleSeeder::class);
-        $owner = User::factory()->for(Role::query()->where('code', Role::STAFF)->sole())->create();
-        $other = User::factory()->create();
-        Contract::factory()->hasAttached($owner, [], 'clients')->create(['name' => 'My contract']);
-        Contract::factory()->create(['name' => 'Private contract']);
-        $service = app(FormService::class);
-        $service->create($owner, 'My published form')->update(['status' => 'published']);
-        $service->create($other, 'Private published form')->update(['status' => 'published']);
-        $service->create($owner, 'My draft form');
-        $service->create($other, 'Private draft form');
-        $service->create($other, 'Private archived form')->update(['status' => 'archived']);
-        $this->actingAs($owner)->get(route('dashboard'))->assertOk()
-            ->assertViewIs('admin.dashboard')
-            ->assertViewHas('stats', ['active_clients' => null, 'inactive_clients' => null, 'active_contracts' => 1, 'inactive_contracts' => 0, 'published_forms' => 1])
-            ->assertViewHas('formStatusCounts', ['published' => 1, 'draft' => 1, 'archived' => 0])
-            ->assertSee('Contract status')->assertSee('Form publishing status')->assertDontSee('Client status')
-            ->assertSee('My contract')->assertSee('My published form')->assertDontSee('Private contract')
-            ->assertDontSee('Private published form')->assertDontSee('Active clients')
+        $staff = User::factory()->for(Role::query()->where('code', Role::STAFF)->sole())->create();
+
+        $this->actingAs($staff)->get(route('dashboard'))->assertOk()
+            ->assertViewIs('clients.dashboard')->assertDontSee('Workspace overview')
             ->assertDontSee('href="'.route('clients.index').'"', false)
             ->assertDontSee('href="'.route('contracts.create').'"', false);
+        $this->get(route('admin.dashboard'))->assertForbidden();
+        $this->get(route('forms.index'))->assertForbidden();
         $this->get(route('clients.index'))->assertForbidden();
         $this->get(route('contracts.index'))->assertForbidden();
     }
@@ -164,7 +153,7 @@ class DashboardTest extends TestCase
         $this->seed(RoleSeeder::class);
         $admin = User::factory()->for(Role::where('code', Role::ADMIN)->sole())->create();
 
-        $this->actingAs($admin)->get(route('dashboard'))->assertOk()
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
             ->assertViewHas('stats', ['active_clients' => 0, 'inactive_clients' => 0, 'active_contracts' => 0, 'inactive_contracts' => 0, 'published_forms' => 0])
             ->assertViewHas('formStatusCounts', ['published' => 0, 'draft' => 0, 'archived' => 0])
             ->assertSee('No clients yet.')->assertSee('No contracts yet.')->assertSee('No forms yet.');
@@ -177,23 +166,23 @@ class DashboardTest extends TestCase
         $client = User::factory()->for(Role::where('code', Role::AGENCY)->sole())->create();
         $contract = Contract::factory()->create();
 
-        $this->actingAs($admin)->get(route('dashboard'))->assertOk()
+        $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk()
             ->assertViewHas('stats', ['active_clients' => 1, 'inactive_clients' => 0, 'active_contracts' => 1, 'inactive_contracts' => 0, 'published_forms' => 0])
             ->assertSee('Client status')->assertSee('Contract status')->assertSee('100.0%')->assertSee('0.0%')->assertDontSee('No clients yet.');
 
         $client->is_active = false;
         $client->save();
         $contract->update(['is_active' => false]);
-        $this->get(route('dashboard'))->assertOk()
+        $this->get(route('admin.dashboard'))->assertOk()
             ->assertViewHas('stats', ['active_clients' => 0, 'inactive_clients' => 1, 'active_contracts' => 0, 'inactive_contracts' => 1, 'published_forms' => 0])
             ->assertSee('Client status')->assertSee('Contract status')->assertSee('100.0%')->assertSee('0.0%')->assertDontSee('No clients yet.');
     }
 
-    public function test_the_homepage_client_login_links_to_the_login_page(): void
+    public function test_the_homepage_shared_login_links_to_the_login_page(): void
     {
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('href="'.route('login').'"', false)
-            ->assertSee('Client Login');
+            ->assertSeeText('Log In');
     }
 }

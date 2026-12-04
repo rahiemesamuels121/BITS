@@ -27,7 +27,7 @@ class ClientManagementTest extends TestCase
 
     public function test_only_admins_can_access_and_change_clients(): void
     {
-        $this->get(route('clients.index'))->assertRedirect(route('login'));
+        $this->get(route('clients.index'))->assertRedirect(route('admin.login'));
         $agency = $this->account(Role::AGENCY);
         $this->actingAs($agency)->get(route('clients.index'))->assertForbidden();
         $this->get(route('clients.create'))->assertForbidden();
@@ -52,21 +52,20 @@ class ClientManagementTest extends TestCase
         $this->get(route('clients.index'))->assertOk()->assertSee('Example Client')->assertSee('Deactivate');
     }
 
-    public function test_create_form_lists_database_roles_and_saves_the_selected_role(): void
+    public function test_client_creation_excludes_and_rejects_the_admin_role(): void
     {
         $admin = $this->account(Role::ADMIN);
         $this->actingAs($admin)->get(route('clients.create'))->assertOk()
-            ->assertSee('name="role_id"', false)->assertSee('Agency')->assertSee('Admin');
+            ->assertViewHas('roles', fn ($roles) => ! $roles->contains('code', Role::ADMIN))
+            ->assertSee('name="role_id"', false)->assertSee('Agency');
 
         $this->post(route('clients.store'), [
             'name' => 'Additional admin', 'email' => 'additional-admin@example.com',
             'password' => 'client-password-123', 'password_confirmation' => 'client-password-123',
             'is_active' => true, 'role_id' => $admin->role_id,
-        ])->assertRedirect(route('clients.index'));
+        ])->assertSessionHasErrors('role_id');
 
-        $created = User::query()->where('email', 'additional-admin@example.com')->sole();
-        $this->assertSame($admin->role_id, $created->role_id);
-        $this->assertTrue($created->isAdmin());
+        $this->assertDatabaseMissing('users', ['email' => 'additional-admin@example.com']);
     }
 
     public function test_client_creation_requires_an_existing_role_without_creating_an_account(): void
@@ -127,12 +126,12 @@ class ClientManagementTest extends TestCase
     public function test_inactive_existing_sessions_are_logged_out_on_the_next_request(): void
     {
         $client = $this->account(Role::AGENCY);
-        $this->actingAs($client)->get(route('forms.index'))->assertOk();
+        $this->actingAs($client)->get(route('dashboard'))->assertOk();
         $client->is_active = false;
         $client->save();
-        $this->get(route('forms.index'))->assertRedirect(route('login'))->assertSessionHasErrors('email');
+        $this->get(route('dashboard'))->assertRedirect(route('login'))->assertSessionHasErrors('email');
         $this->assertGuest();
-        $this->actingAs($client)->getJson(route('forms.index'))->assertUnauthorized();
+        $this->actingAs($client)->getJson(route('dashboard'))->assertUnauthorized();
         $this->assertGuest();
     }
 

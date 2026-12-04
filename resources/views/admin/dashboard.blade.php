@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Workspace overview — BITS')
+@section('title', 'Workspace overview — GPA')
 @section('content')
     <div class="admin-page-heading premium-dashboard-heading">
         <div class="premium-dashboard-heading-copy"><p class="admin-eyebrow">YOUR WORKSPACE, AT A GLANCE</p><h1>Workspace overview</h1><p>{{ $isAdmin ? 'Live client, contract, and form totals across your workspace.' : 'Your assigned contracts and published forms.' }}</p></div>

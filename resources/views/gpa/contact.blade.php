@@ -1,14 +1,14 @@
 @extends('layouts.gpa')
 
 @section('title', 'Contact Us | GPA Caribbean')
-@section('description', 'Reach out with questions about our programs, partnerships, and opportunities.')
+@section('description', 'Reach out with questions about our programmes, partnerships, and opportunities.')
 
 @section('content')
     <section class="gpa-page-hero">
         <div class="gpa-container">
             <p class="gpa-eyebrow">Contact</p>
             <h1>Get in touch</h1>
-            <p>Reach out with questions about our programs, partnerships, and opportunities.</p>
+            <p>Reach out with questions about our programmes, partnerships, and opportunities.</p>
         </div>
     </section>
 

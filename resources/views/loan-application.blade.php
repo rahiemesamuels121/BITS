@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Loan application | BITS')
+@section('title', 'Loan application | GPA')
 @section('description', 'Apply for a loan in five steps.')
 @section('content')
     <section class="loan-application-page" aria-label="Loan application" data-private-page>

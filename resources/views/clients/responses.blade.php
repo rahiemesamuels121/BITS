@@ -1,7 +1,7 @@
 @extends('layouts.admin')
-@section('title', 'My responses — BITS')
+@section('title', 'My responses — GPA')
 @section('content')
-    <div class="admin-page-heading"><div><p class="admin-eyebrow">YOUR BITS ACCOUNT</p><h1>My responses</h1></div></div>
+    <div class="admin-page-heading"><div><p class="admin-eyebrow">YOUR GPA ACCOUNT</p><h1>My responses</h1></div></div>
     <a class="admin-button" href="{{ route('clients.responses.export', request()->only(['form', 'from', 'to'])) }}">Export for Excel (.csv)</a>
     <form class="fm-filters" method="GET" action="{{ route('clients.responses.index') }}">
         <label>Form<select name="form"><option value="">All forms</option>@foreach($forms as $form)<option value="{{ $form->id }}" @selected((string) request('form') === (string) $form->id)>{{ $form->title }}</option>@endforeach</select></label>

@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Edit Client — BITS')
+@section('title', 'Edit Client — GPA')
 @section('content')
     <a class="fm-text-link" href="{{ route('clients.index') }}">← Back to clients</a>
     <div class="fm-create-card">

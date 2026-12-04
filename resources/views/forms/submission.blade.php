@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Response #'.$submission->id.' — BITS')
+@section('title', 'Response #'.$submission->id.' — GPA')
 @section('content')
     @include('forms.partials.nav')
     <div class="admin-page-heading"><div><p class="admin-eyebrow">THE COMPLETE PICTURE</p><h1>Response #{{ $submission->id }}</h1><p>{{ $submission->version->schema_json['title'] }} · Version {{ $submission->version->version_number }} · {{ $submission->submitted_at->utc()->format('M j, Y H:i') }} UTC</p></div><form method="POST" action="{{ route('forms.submissions.destroy', [$form,$submission]) }}" data-confirm="Permanently delete this response and its uploaded files? This cannot be undone.">@csrf @method('DELETE')<button class="admin-button fm-danger" type="submit">Delete response</button></form></div>

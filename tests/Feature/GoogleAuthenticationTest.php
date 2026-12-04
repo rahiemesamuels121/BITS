@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
@@ -39,26 +40,29 @@ function googleCallbackFor(TestCase $test, array $start = []): string
     return route('google.callback', ['state' => $parameters['state'], 'code' => 'example-code']);
 }
 
-test('a verified Google signup creates one basic account and a later sign-in reuses it', function () {
+test('a verified Google signup creates one member account and a later sign-in reuses it', function () {
+    Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
     fakeGoogleIdentity();
     $this->get(route('login'))->assertSeeText('Continue with Google');
-    $this->get(route('loans.apply'))->assertRedirect(route('loans.signup'));
+    $this->get(route('login', ['portal' => 'client']))->assertDontSeeText('Continue with Google');
+    $this->get(route('loans.apply'))->assertRedirect(route('login', ['from' => 'loan']));
     $this->get(route('loans.signup'))->assertSee(route('google.redirect', ['from' => 'loan']));
     $callback = googleCallbackFor($this, ['from' => 'loan']);
     $verifier = session('google_oauth.verifier');
-    $this->get($callback)->assertRedirect(route('loans.apply'));
+    $this->get($callback)->assertRedirect(route('gpa.account.dashboard'));
     Http::assertSent(fn (ClientRequest $request) => $request->url() === 'https://oauth2.googleapis.com/token' && $request['code_verifier'] === $verifier);
     $user = User::sole();
     $this->assertAuthenticatedAs($user);
     expect($user->email)->toBe('alex@example.org');
+    expect($user->role_id)->toBe(4);
     expect($user->email_verified_at)->not->toBeNull();
     $this->get(route('loans.index'))->assertForbidden();
     $this->get(route('forms.create'))->assertForbidden();
 
     $this->post(route('logout'));
-    $this->get(route('login', ['from' => 'loan']))->assertSee(route('google.redirect', ['from' => 'loan']));
+    $this->get(route('login', ['from' => 'loan']))->assertDontSeeText('Continue with Google');
     $this->withSession(['url.intended' => route('dashboard')]);
-    $this->get(googleCallbackFor($this, ['from' => 'loan']))->assertRedirect(route('loans.apply'));
+    $this->get(googleCallbackFor($this, ['from' => 'loan']))->assertRedirect(route('gpa.account.dashboard'));
     $this->assertAuthenticatedAs($user);
     $this->assertDatabaseCount('users', 1);
 });
@@ -82,7 +86,7 @@ test('cancelling Google sign-up returns an applicant to the sign-up page', funct
 
 test('Google sign-in requires the matching session and verified email', function () {
     $this->get(route('google.callback', ['state' => 'invalid', 'code' => 'example-code']))
-        ->assertRedirect(route('login'))->assertSessionHasErrors('google');
+        ->assertRedirect(route('login', ['portal' => 'client']))->assertSessionHasErrors('google');
     Http::assertNothingSent();
     fakeGoogleIdentity(false);
     $callback = googleCallbackFor($this);
@@ -104,7 +108,7 @@ test('Google cannot claim an existing account by email or restore disabled acces
             $user->delete();
         }
     }
-    $this->get(googleCallbackFor($this))->assertRedirect(route('login'))->assertSessionHasErrors('google');
+    $this->get(googleCallbackFor($this))->assertRedirect(route('login', ['portal' => 'client']))->assertSessionHasErrors('google');
     $this->assertGuest();
     $this->assertDatabaseCount('users', 1);
 })->with(['password', 'inactive', 'deleted']);
@@ -113,4 +117,26 @@ test('unconfigured Google sign-up leaves password login available', function () 
     config(['services.google.client_secret' => null]);
     $this->get(route('login'))->assertOk()->assertSee('password')->assertDontSeeText('Continue with Google');
     $this->get(route('google.redirect'))->assertServiceUnavailable();
+});
+
+test('Google signup from the member login assigns the member role', function () {
+    Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
+    fakeGoogleIdentity();
+
+    $this->get(googleCallbackFor($this))->assertRedirect(route('gpa.account.dashboard'));
+
+    $this->assertDatabaseHas('users', ['email' => 'alex@example.org', 'role_id' => 4]);
+    $this->assertAuthenticated();
+});
+
+test('returning Google users retain their assigned role', function () {
+    $role = Role::query()->create(['code' => Role::STAFF, 'name' => 'Staff']);
+    $user = User::factory()->for($role)->create(['email' => 'alex@example.org']);
+    $user->forceFill(['google_id' => 'google-subject-123'])->save();
+    fakeGoogleIdentity();
+
+    $this->get(googleCallbackFor($this))->assertRedirect(route('dashboard'));
+
+    $this->assertAuthenticatedAs($user);
+    expect($user->fresh()->role_id)->toBe($role->id);
 });

@@ -9,10 +9,11 @@ use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
-test('applying prompts guests to register and email signup takes them to the five steps', function () {
-    $this->get('/')->assertOk()->assertSee(route('loans.apply'));
+test('applying prompts guests to log in and email signup takes them to the five steps', function () {
+    $this->get('/')->assertOk()->assertDontSeeText('Apply for a loan');
     $this->get('/forms/public/loan-application')->assertRedirect('/loan-application');
-    $this->get(route('loans.apply'))->assertRedirect(route('loans.signup'));
+    $this->get(route('loans.apply'))->assertRedirect(route('login', ['from' => 'loan']));
+    $this->get(route('login', ['from' => 'loan']))->assertOk()->assertViewIs('auth.login')->assertSee(route('login.store'))->assertSee(route('loans.signup'));
     $this->postJson(route('loans.store'))->assertUnauthorized();
     $this->get(route('loans.signup'))->assertOk()->assertSeeText('Sign up with Google')->assertSeeText('Sign up with email')->assertSee(route('login', ['from' => 'loan']));
     $this->post(route('loans.register'), [
@@ -57,12 +58,29 @@ test('an applicant receives a reference and administrators can review the comple
     expect(Storage::disk('local')->json("loan-applications/$id.json")['applicant_id'])->toBe($applicant->id);
     $this->get(route('loans.apply'))->assertSeeText($id);
     $this->post(route('logout'));
-    $this->get(route('loans.show', $id))->assertRedirect(route('login'));
+    $this->get(route('loans.show', $id))->assertRedirect(route('admin.login'));
     $this->actingAs(User::factory()->create())->get(route('loans.show', $id))->assertForbidden();
     $this->seed(RoleSeeder::class);
     $admin = User::factory()->for(Role::where('code', Role::ADMIN)->sole())->create();
-    $this->actingAs($admin)->get('/dashboard/loan-applications')->assertRedirect('/loan-review');
-    $this->get('/dashboard/loan-applications/'.$id)->assertRedirect(route('loans.show', $id));
-    $this->get('/loan-review')->assertOk()->assertSeeText($id)->assertSee('data-private-page')->assertDontSee('admin-sidebar');
-    $this->get('/loan-review/'.$id)->assertOk()->assertSeeText('Alex')->assertSeeText('Tuition');
+    $this->actingAs($admin)->get('/dashboard/loan-applications')->assertNotFound();
+    $this->get('/dashboard/loan-applications/'.$id)->assertNotFound();
+    $this->get(route('loans.index'))->assertOk()->assertSeeText($id)->assertSee('data-private-page')->assertDontSee('admin-sidebar');
+    $this->get(route('loans.show', $id))->assertOk()->assertSeeText('Alex')->assertSeeText('Tuition');
+});
+
+test('signing in through the shared loan login returns the applicant to their application', function () {
+    $user = User::factory()->create(['password' => 'an-example-password']);
+
+    $this->get(route('login', ['from' => 'loan']))->assertOk();
+    $this->from(route('login', ['from' => 'loan']))->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'wrong-password',
+    ])->assertSessionHasErrors('email');
+    $this->assertGuest();
+
+    $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'an-example-password',
+    ])->assertRedirect(route('loans.apply'));
+    $this->assertAuthenticatedAs($user);
 });

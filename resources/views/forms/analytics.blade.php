@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Form Analytics — BITS')
+@section('title', 'Form Analytics — GPA')
 @section('content')
     @include('forms.partials.nav')
     <div class="admin-page-heading"><div><p class="admin-eyebrow">MAKE YOUR RESPONSES COUNT</p><h1>Form Analytics</h1><p>{{ $form->title }} · Based on actual submitted responses across published versions.</p></div><a class="admin-button" href="{{ route('forms.export', $form) }}">Export CSV</a></div>

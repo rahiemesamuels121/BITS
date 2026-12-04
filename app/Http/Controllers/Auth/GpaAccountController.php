@@ -3,46 +3,38 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\Program;
+use App\Models\Role;
+use App\Models\User;
 use App\Services\Auth\GpaSession;
-use App\Services\GpaApi;
+use App\Services\Auth\SessionService;
+use App\Services\Auth\UserLoginService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class GpaAccountController extends Controller
 {
-    public function __construct(private GpaApi $gpa, private GpaSession $session) {}
+    public function __construct(private GpaSession $session) {}
 
     public function login(): RedirectResponse|View
     {
-        return $this->session->current() ? to_route('gpa.account.dashboard') : view('gpa.login');
+        return $this->session->current() ? to_route('gpa.account.dashboard') : to_route('login', ['portal' => 'gpa']);
     }
 
-    public function authenticate(Request $request): RedirectResponse
+    public function authenticate(Request $request, UserLoginService $login): RedirectResponse
     {
         $credentials = $request->validate([
             'username' => ['required', 'email', 'max:255'],
             'password' => ['required', 'string', 'max:4096'],
         ]);
-        $response = $this->gpa->post('Auth/login', $credentials);
-        $user = $this->gpa->data($response);
+        $login->authenticate($credentials['username'], $credentials['password'], false, $request->ip());
+        $request->session()->regenerate();
 
-        if (! is_array($user) || empty($user['userid']) || ! is_string($user['jwt'] ?? null) || blank($user['jwt'])) {
-            return back()->withErrors([
-                'username' => $response === null
-                    ? 'GPA sign-in is temporarily unavailable. Please try again.'
-                    : $this->gpa->message($response, 'The email address or password is incorrect.'),
-            ])->withInput($request->only('username'));
-        }
-
-        $name = trim(($user['firstname'] ?? '').' '.($user['lastname'] ?? '')) ?: 'User';
-        $this->session->start((int) $user['userid'], $name, (string) ($user['role'] ?? ''), $user['jwt']);
-
-        $intended = $request->session()->pull('gpa.intended');
-
-        return $intended
-            ? to_route($intended['name'], $intended['parameters'])
-            : to_route('gpa.account.dashboard');
+        return redirect()->intended(route('dashboard'))->with('status', 'You are now signed in.');
     }
 
     public function registration(): View
@@ -52,57 +44,71 @@ class GpaAccountController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
         $details = $request->validate([
             'roleId' => ['required', 'integer', 'in:1,2'],
             'firstname' => ['required', 'string', 'max:255'],
             'lastname' => ['required', 'string', 'max:255'],
             'organization' => ['required_if:roleId,1', 'nullable', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255'],
+            'email' => ['required', 'email', 'max:254', 'unique:users,email'],
             'telephone' => ['nullable', 'string', 'max:60'],
             'address' => ['nullable', 'string', 'max:1000'],
-            'password' => ['required', 'string', 'max:4096'],
+            'password' => ['required', 'string', 'max:72', Password::min(12)],
         ]);
-        $response = $this->gpa->post('Auth/register', [
-            ...$details,
-            'roleId' => (int) $details['roleId'],
-            'organization' => (int) $details['roleId'] === 1 ? $details['organization'] : '',
-            'telephone' => $details['telephone'] ?? '',
-            'address' => $details['address'] ?? '',
-        ]);
-        $body = $this->gpa->body($response);
+        DB::transaction(function () use ($details): void {
+            $user = new User;
+            $user->forceFill([
+                'name' => trim($details['firstname'].' '.$details['lastname']),
+                'first_name' => $details['firstname'], 'last_name' => $details['lastname'],
+                'email' => $details['email'], 'password' => $details['password'],
+                'account_type' => (int) $details['roleId'] === 1 ? 'organization' : 'individual',
+                'organization' => (int) $details['roleId'] === 1 ? $details['organization'] : null,
+                'telephone' => $details['telephone'] ?? null, 'address' => $details['address'] ?? null,
+                'is_active' => true,
+            ]);
+            $user->role()->associate(Role::member());
+            $user->save();
+        });
 
-        if (! $response?->successful() || ($body['success'] ?? false) !== true) {
-            return back()->withErrors(['email' => $this->gpa->message($response, 'Your GPA account could not be created.')])
-                ->withInput($request->except('password'));
-        }
-
-        return to_route('home');
+        return to_route('login')->with('status', 'Your account has been created. Please sign in.');
     }
 
-    public function logout(Request $request): RedirectResponse
+    public function logout(Request $request, SessionService $sessions): RedirectResponse
     {
-        $this->session->forget();
-        $request->session()->forget('gpa.intended');
-        $request->session()->regenerate(true);
+        $sessions->logout($request);
 
         return to_route('home');
     }
 
     public function dashboard(): RedirectResponse|View
     {
-        $response = $this->gpa->get('Program/getAllPrograms', authenticated: true);
-        if ($response?->unauthorized()) {
-            $this->session->forget();
+        return $this->programPage('gpa.dashboard');
+    }
 
-            return to_route('gpa.account.login');
-        }
+    public function programs(): RedirectResponse|View
+    {
+        return $this->programPage('gpa.member-programs');
+    }
 
-        $today = today()->format('Y-m-d');
-        $programs = collect($this->gpa->rows($response))
-            ->filter(fn (array $program): bool => is_string($program['programdate'] ?? null) && substr($program['programdate'], 0, 10) >= $today)
-            ->sortBy('programdate')
-            ->values();
+    private function programPage(string $view): View
+    {
+        $registered = Program::query()->whereHas('registrations', fn ($query) => $query->where('user_id', Auth::id()))
+            ->orderBy('starts_at')->orderBy('id')->get();
+        $toRow = fn (Program $program): array => [
+            'programid' => $program->id, 'programname' => $program->name,
+            'programdate' => $program->starts_at?->toIso8601String(),
+        ];
 
-        return view('gpa.dashboard', ['programs' => $programs]);
+        return view($view, [
+            'programs' => $registered->filter(fn (Program $program): bool => $program->starts_at !== null && $program->starts_at->gte(today()))->map($toRow)->values(),
+            'previousPrograms' => $registered->filter(fn (Program $program): bool => $program->starts_at !== null && $program->starts_at->lt(today()))->sortByDesc('starts_at')->map($toRow)->values(),
+            'undatedPrograms' => $registered->whereNull('starts_at')->map($toRow)->values(),
+            'programsUnavailable' => false,
+            'hasSchedule' => true,
+            'catalogPrograms' => DB::table('programs')
+                ->join('code_program_type', 'programs.code_program_type_id', '=', 'code_program_type.id')
+                ->orderBy('programs.name')->orderBy('programs.id')
+                ->get(['programs.id', 'programs.name', 'programs.description', 'code_program_type.name as category_name']),
+        ]);
     }
 }

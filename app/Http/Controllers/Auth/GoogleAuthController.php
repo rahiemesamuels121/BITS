@@ -52,11 +52,12 @@ class GoogleAuthController extends Controller
     {
         $flow = $request->session()->pull('google_oauth');
         $retryRoute = ($flow['destination'] ?? null) === 'loans.apply' ? 'loans.signup' : 'login';
+        $retryParameters = $retryRoute === 'login' ? ['portal' => 'client'] : [];
         $state = $request->query('state');
         $code = $request->query('code');
         if (! $flow || $flow['expires'] <= now()->timestamp || ! is_string($state)
             || ! hash_equals($flow['state'], $state) || ! is_string($code) || $code === '') {
-            return to_route($retryRoute)->withErrors(['google' => 'Google sign-in was interrupted. Please try again.']);
+            return to_route($retryRoute, $retryParameters)->withErrors(['google' => 'Google sign-in was interrupted. Please try again.']);
         }
 
         $google = config('services.google');
@@ -71,12 +72,12 @@ class GoogleAuthController extends Controller
             ]);
             $token = $response->json('access_token');
             if (! $response->successful() || ! is_string($token) || $token === '') {
-                return to_route($retryRoute)->withErrors(['google' => 'Google could not complete sign-in. Please try again.']);
+                return to_route($retryRoute, $retryParameters)->withErrors(['google' => 'Google could not complete sign-in. Please try again.']);
             }
             $profile = Http::withToken($token)->acceptJson()->withoutRedirecting()->timeout(10)
                 ->get('https://openidconnect.googleapis.com/v1/userinfo');
         } catch (ConnectionException) {
-            return to_route($retryRoute)->withErrors(['google' => 'Google is temporarily unavailable. Please try again.']);
+            return to_route($retryRoute, $retryParameters)->withErrors(['google' => 'Google is temporarily unavailable. Please try again.']);
         }
 
         $subject = $profile->json('sub');
@@ -84,15 +85,13 @@ class GoogleAuthController extends Controller
         if (! $profile->successful() || ! is_string($subject) || $subject === '' || strlen($subject) > 255
             || $profile->json('email_verified') !== true || ! is_string($email) || strlen($email) > 254
             || ! filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return to_route($retryRoute)->withErrors(['google' => 'A verified Google email address is required.']);
+            return to_route($retryRoute, $retryParameters)->withErrors(['google' => 'A verified Google email address is required.']);
         }
 
         $user = User::withTrashed()->where('google_id', $subject)->first();
         if (! $user) {
             $user = new User;
-            if ($flow['destination'] === 'loans.apply') {
-                $user->role()->associate(Role::applicant());
-            }
+            $user->role()->associate(Role::member());
             $name = $profile->json('name');
             $user->forceFill([
                 'google_id' => $subject,
@@ -106,12 +105,12 @@ class GoogleAuthController extends Controller
             } catch (UniqueConstraintViolationException) {
                 $user = User::withTrashed()->where('google_id', $subject)->first();
                 if (! $user) {
-                    return to_route($retryRoute)->withErrors(['google' => 'An account already uses this email. Use its existing sign-in method.']);
+                    return to_route($retryRoute, $retryParameters)->withErrors(['google' => 'An account already uses this email. Use its existing sign-in method.']);
                 }
             }
         }
         if ($user->trashed() || ! $user->is_active || $user->google_id !== $subject) {
-            return to_route($retryRoute)->withErrors(['google' => 'This account is unavailable. Contact your administrator.']);
+            return to_route($retryRoute, $retryParameters)->withErrors(['google' => 'This account is unavailable. Contact your administrator.']);
         }
 
         Auth::login($user);

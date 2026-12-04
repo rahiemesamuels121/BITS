@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Contracts — BITS')
+@section('title', 'Contracts — GPA')
 @section('content')
     <div class="admin-page-heading"><div><p class="admin-eyebrow">CLIENT CONTRACTS</p><h1>Contracts</h1><p>Attach a form to a contract and assign it to multiple clients.</p></div><a class="admin-button admin-button-primary" href="{{ route('contracts.create') }}">Add new contract</a></div>
     <form class="fm-filters" method="GET" action="{{ route('contracts.index') }}">

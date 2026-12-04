@@ -14,7 +14,7 @@ class FormPolicy
             return $user->google_id === null;
         }
 
-        return $user->role->code !== Role::APPLICANT;
+        return ! in_array($user->role->code, [Role::APPLICANT, Role::MEMBER], true);
     }
 
     public function create(User $user): bool

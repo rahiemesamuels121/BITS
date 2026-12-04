@@ -1,7 +1,7 @@
 @extends('layouts.admin')
-@section('title', 'Account details — BITS')
+@section('title', 'Account details — GPA')
 @section('content')
-    <div class="admin-page-heading"><div><p class="admin-eyebrow">YOUR BITS ACCOUNT</p><h1>Account details</h1></div></div>
+    <div class="admin-page-heading"><div><p class="admin-eyebrow">YOUR GPA ACCOUNT</p><h1>Account details</h1></div></div>
         <section class="admin-card client-account-card" id="account-details" aria-labelledby="client-account-title">
             <div class="client-account-profile">
                 <span class="client-account-avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($account->name, 0, 2)) }}</span>

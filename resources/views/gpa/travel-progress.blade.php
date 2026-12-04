@@ -30,7 +30,7 @@
             <p>Start your application to begin your journey and track your progress directly from your dashboard.</p>
             <div class="gpa-actions">
                 <a class="gpa-button gpa-button-gold" href="{{ route('gpa.travel.create') }}">Get Started <span aria-hidden="true">→</span></a>
-                <a class="gpa-button gpa-button-outline" href="{{ route('gpa.programs') }}">Explore Programs</a>
+                <a class="gpa-button gpa-button-outline" href="{{ route('gpa.programs') }}">Explore Programmes</a>
             </div>
         </section>
     @else
@@ -47,7 +47,7 @@
             </div>
             <div class="gpa-stack">
                 <span class="gpa-status-badge">{{ $overallStatus }}</span>
-                @if (in_array($member->current()['role'], ['-1', '2'], true))
+                @if (in_array($member->current()['role'], ['4'], true))
                     <a class="gpa-text-link" href="{{ route('gpa.travel.review') }}">View Application</a>
                 @endif
             </div>

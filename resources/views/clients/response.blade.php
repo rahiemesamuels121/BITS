@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Response #'.$submission->id.' — BITS')
+@section('title', 'Response #'.$submission->id.' — GPA')
 @section('content')
     <a class="fm-text-link" href="{{ route('clients.responses.index') }}">← Back to my responses</a>
     <div class="admin-page-heading client-response-heading"><div><p class="admin-eyebrow">LINKED TO YOUR ACCOUNT</p><h1>Response #{{ $submission->id }}</h1><p>{{ $submission->version->schema_json['title'] }} · Version {{ $submission->version->version_number }} · {{ $submission->submitted_at->utc()->format('M j, Y H:i') }} UTC</p></div></div>

@@ -41,9 +41,6 @@
 .admin-body.client-portal .client-responses-card { border-top: 4px solid var(--bits-cyan); }
 .admin-body.client-portal .client-responses-section { margin-top: 26px; }
 .admin-body.client-portal .fm-response-detail { border-top: 4px solid var(--bits-cyan); }
-.admin-body.client-portal .response-status-new { color: #075e6b; background: #dff7fc; }
-.admin-body.client-portal .response-status-in_progress { color: #834000; background: #ffead6; }
-.admin-body.client-portal .response-status-completed { color: #075e55; background: #d9f3ef; }
 
 /* Raise summary and record cards while keeping controls and filter bars quiet. */
 .admin-body.admin-portal :is(.premium-stat, .premium-dashboard-record-card, .dashboard-comparison, .fm-form-card) { box-shadow: 0 7px 22px #063b4310, 0 2px 4px #063b4308; }

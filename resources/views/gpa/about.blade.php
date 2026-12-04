@@ -16,8 +16,8 @@
         <div class="gpa-container gpa-image-layout gpa-image-layout-narrow">
             <img src="{{ asset('images/gpa-campus-collaboration.jpg') }}" alt="Young adults sharing ideas at a campus table" width="1320" height="990">
             <div>
-                <p>GPA Caribbean is a regional youth development and empowerment organisation dedicated to preparing the next generation of Caribbean leaders, innovators, entrepreneurs, and professionals.</p>
-                <p>Through leadership development, skills training, entrepreneurship support, and international opportunities, we help young people unlock their potential and contribute to a stronger, more connected Caribbean.</p>
+                <h2>Global preperation Academy (GPA)</h2>
+                <p style="font-size: 1.5em">is an auxiliary educational institute dedicated to the advancement of youth and studies in the caribbean.</p>
             </div>
         </div>
     </section>
@@ -55,7 +55,7 @@
         <div class="gpa-container">
             <h2>Join the Movement</h2>
             <p>Together we are creating opportunities for Caribbean youth to thrive.</p>
-            <a href="{{ route('gpa.programs') }}" class="gpa-button gpa-button-gold">Explore Our Programs</a>
+            <a href="{{ route('gpa.programs') }}" class="gpa-button gpa-button-gold">Explore Our Programmes</a>
         </div>
     </section>
 @endsection

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
-@section('title', 'My contracts — BITS')
+@section('title', 'My contracts — GPA')
 @section('content')
-    <div class="admin-page-heading"><div><p class="admin-eyebrow">YOUR BITS ACCOUNT</p><h1>My contracts</h1></div></div>
+    <div class="admin-page-heading"><div><p class="admin-eyebrow">YOUR GPA ACCOUNT</p><h1>My contracts</h1></div></div>
         <section class="client-contracts-section" id="my-contracts" aria-labelledby="client-contracts-title">
             <div class="client-section-heading"><div><p class="admin-eyebrow">YOUR AGREEMENTS</p><h2 id="client-contracts-title">My contracts</h2></div><span class="client-contract-count">{{ number_format($contracts->total()) }} {{ $contracts->total() === 1 ? 'contract' : 'contracts' }}</span></div>
             <div class="client-contract-list">

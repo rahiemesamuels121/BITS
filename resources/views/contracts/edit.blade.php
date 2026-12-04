@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', ($contract->exists ? 'Edit Contract' : 'Create Contract').' — BITS')
+@section('title', ($contract->exists ? 'Edit Contract' : 'Create Contract').' — GPA')
 @section('content')
     <div class="contract-editor-page">
         <a class="fm-text-link contract-back-link" href="{{ route('contracts.index') }}">@include('partials.admin.icon', ['name' => 'back']) Back to contracts</a>

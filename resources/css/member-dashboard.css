@@ -1,0 +1,129 @@
+/* Member experience: shared client shell, distinct member presentation. */
+body.corporate-site.member-portal {
+    --gpa-radius: 18px;
+    --corporate-control-radius: 10px;
+    --gpa-line: #e2e9ed;
+    --admin-shadow: 0 8px 30px #172e4306;
+    background: #f5f7f8;
+}
+body.corporate-site.member-portal .admin-main {
+    max-width: 1500px;
+    width: 100%;
+    margin-inline: auto;
+    padding: clamp(24px, 3.5vw, 52px);
+    background: radial-gradient(ellipse at 100% 0, #00a9ce0e, transparent 45%), radial-gradient(ellipse at 0 75%, #fdb81308, transparent 50%);
+}
+body.corporate-site.member-portal .admin-topbar { min-height: 76px; }
+body.corporate-site.member-portal .gpa-dashboard-content { gap: 36px; }
+body.corporate-site.member-portal .gpa-dashboard-heading h1 { font-size: clamp(30px, 3.2vw, 44px); letter-spacing: -.045em; line-height: 1.2; font-weight: 600; }
+body.corporate-site.member-portal .gpa-dashboard-heading p:last-child { margin-top: 10px; color: #647788; font-size: 14px; }
+body.corporate-site.member-portal .gpa-eyebrow { color: #547486; font-size: 10px; font-weight: 700; letter-spacing: .16em; }
+body.corporate-site.member-portal .gpa-dashboard-content h2 { letter-spacing: -.025em; }
+body.corporate-site.member-portal .member-welcome {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(240px, .8fr);
+    overflow: hidden;
+    min-height: 300px;
+    border: 1px solid #00a9ce;
+    border-radius: 22px;
+    color: #142e43;
+    background: linear-gradient(110deg, var(--gpa-blue), #69cfdf);
+    box-shadow: 0 18px 42px #15374d16;
+}
+.member-welcome-copy { position: relative; z-index: 2; padding: clamp(28px, 3.5vw, 46px); }
+.member-welcome-label { display: flex; align-items: center; gap: 9px; margin-bottom: 22px; color: #16465a; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
+.member-welcome-label > span { width: 6px; height: 6px; border-radius: 50%; background: #fdb813; box-shadow: 0 0 0 4px #fdb81315; }
+body.corporate-site.member-portal .member-welcome h1 { margin-bottom: 14px; color: #142e43; font-size: clamp(26px, 3vw, 38px); font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
+.member-welcome-copy > p:not(.member-welcome-label) { max-width: 440px; color: #16465a; font-size: 14px; line-height: 1.85; }
+.member-welcome-copy p strong { color: #142e43; font-weight: 600; }
+body.corporate-site.member-portal .member-welcome .gpa-button { margin-top: 26px; padding: 13px 21px; color: #142e43; border: 1px solid #fdb813; background: #fdb813; font-size: 13px; box-shadow: 0 5px 16px #00000012; }
+.member-welcome-art { position: relative; display: grid; align-items: center; min-width: 0; padding: 34px; }
+.member-destination { position: relative; z-index: 1; width: fit-content; padding: 22px 0; transform: rotate(-5deg); }
+.member-destination > span { display: block; color: #16465a; font-size: 9px; letter-spacing: .2em; }
+.member-destination > strong { display: block; margin-block: 14px; color: #142e43; font-size: clamp(30px, 3vw, 42px); font-weight: 500; letter-spacing: -.045em; line-height: 1.05; }
+.member-destination > small { color: #16465a; font-size: 8px; letter-spacing: .15em; }
+.member-orbit { position: absolute; width: 360px; height: 360px; border: 1px solid #16465a25; border-radius: 50%; }
+.member-orbit-outer { left: -30px; top: -25px; }
+.member-orbit-inner { left: 15px; top: 20px; width: 270px; height: 270px; border-style: dashed; }
+.member-flight-icon { position: absolute; z-index: 2; right: 28px; top: 43px; display: grid; place-items: center; width: 54px; height: 54px; border: 1px solid #16465a25; border-radius: 16px; color: #142e43; background: #ffffff25; transform: rotate(12deg); }
+.member-flight-icon svg { width: 27px; height: 27px; }
+.member-orbit-point { position: absolute; bottom: 49px; right: 60px; width: 8px; height: 8px; border-radius: 50%; background: #efc665; box-shadow: 0 0 0 8px #efc66510; }
+body.corporate-site.member-portal .member-analytics-stats { gap: 16px; }
+body.corporate-site.member-portal #admin-main .member-analytics-stat { position: relative; padding: 24px; border: 1px solid var(--member-card-line, #e2e9ed); background: linear-gradient(145deg, var(--member-card-tint, #fff), #fff 90%); }
+.member-analytics-stat:nth-child(4n + 1) { --member-card-tint: #e9f7fc; --member-card-line: #cde7f0; --member-icon-bg: #d9eff8; --member-icon-ink: #14738e; }
+.member-analytics-stat:nth-child(4n + 2) { --member-card-tint: #fff7e2; --member-card-line: #efdfb4; --member-icon-bg: #ffedba; --member-icon-ink: #886014; }
+.member-analytics-stat:nth-child(4n + 3) { --member-card-tint: #edf8f2; --member-card-line: #d1e7da; --member-icon-bg: #ddefe4; --member-icon-ink: #347252; }
+.member-analytics-stat:nth-child(4n) { --member-card-tint: #f4f0fc; --member-card-line: #e1d9f0; --member-icon-bg: #e9e1f7; --member-icon-ink: #6d5094; }
+.member-analytics-stat > div { align-items: center; color: #536c7c; line-height: 1.5; }
+.member-analytics-stat > strong { margin: 22px 0 12px; font-size: clamp(26px, 3vw, 40px); letter-spacing: -.045em; }
+body.corporate-site.member-portal .member-analytics-icon { border: 1px solid var(--member-card-line, #dcebef); border-radius: 10px; color: var(--member-icon-ink, #25879a); background: var(--member-icon-bg, #f3f9fa); }
+.member-data-status { display: inline-block; margin-bottom: 8px; padding: 3px 8px; border: 1px solid #e8edef; border-radius: 6px; color: #5f7482; background: #f7f9fa; font-size: 10px; }
+.member-analytics-stat .member-stat-pending { color: #a5b5bf; margin-bottom: 4px; }
+body.corporate-site.member-portal .member-analytics-charts { grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr); }
+body.corporate-site.member-portal .member-analytics-charts .dashboard-comparison { padding-block: 8px 14px; }
+body.corporate-site.member-portal .member-analytics-charts .admin-card-heading { padding: 24px; }
+body.corporate-site.member-portal .member-analytics-charts .admin-card-heading h2 { font-size: 19px; }
+body.corporate-site.member-portal .member-analytics-charts .dashboard-chart-note { color: #748491; font-size: 11px; line-height: 1.8; }
+body.corporate-site.member-portal .dashboard-bar-comparison .dashboard-comparison-track { height: 8px; border-radius: 8px; background: #eef3f5; }
+body.corporate-site.member-portal .dashboard-comparison-track > span { border-radius: 8px; background: linear-gradient(90deg, #50b8c9, #078ca8); }
+body.corporate-site.member-portal #admin-main .member-analytics-note { justify-content: center; padding: 34px; border: 1px solid #eadfbe; background: radial-gradient(ellipse at 100% 0, #f8e9b6, transparent 65%), #fffcf3; }
+body.corporate-site.member-portal .member-analytics-note .gpa-card-icon { width: 48px; height: 48px; background: #fff3cf; }
+body.corporate-site.member-portal .member-analytics-note h3 { max-width: 260px; font-size: 26px; letter-spacing: -.04em; line-height: 1.25; }
+.member-schedule .gpa-section-intro { margin-bottom: 8px; }
+.member-schedule-empty { display: flex; flex-direction: column; align-items: center; padding: 34px 20px; border: 1px dashed #dbe6eb; border-radius: 14px; text-align: center; background: #fafcfd; }
+.member-empty-icon { display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 16px; border: 1px solid #dfebef; border-radius: 15px; color: #31899c; background: #eff7f9; }
+.member-empty-icon svg { width: 21px; height: 21px; }
+.member-schedule-empty h3 { font-size: 19px; }
+.member-schedule-empty p { max-width: 380px; margin-block: 8px 20px; color: #70818e; font-size: 13px; }
+body.corporate-site.member-portal .gpa-quick-actions { gap: 14px; }
+body.corporate-site.member-portal .gpa-quick-actions > a { display: flex; flex-direction: column; align-items: flex-start; padding: 22px; border: 1px solid #e3eaee; border-radius: 14px; background: #fff; }
+.member-shortcut-icon { display: grid; place-items: center; width: 35px; height: 35px; margin-bottom: 16px; border-radius: 10px; color: #2b7b90; background: #edf6f8; }
+.member-shortcut-icon svg { width: 19px; height: 19px; }
+body.corporate-site.member-portal .gpa-quick-actions small { margin-top: 8px; color: #748592; font-size: 11px; }
+body.corporate-site.member-portal .member-programme-card { position: relative; gap: 14px; padding: 28px; border: 1px solid #e0e8ed; background: #fff; }
+body.corporate-site.member-portal .member-programme-card .gpa-card-icon { width: 44px; height: 44px; background: #eef7f9; color: #28869b; }
+.member-programme-card h3 { font-size: 22px; letter-spacing: -.025em; }
+.member-programme-card > p:not(.gpa-eyebrow) { color: #70818e; font-size: 14px; line-height: 1.8; }
+.member-programme-card .gpa-text-link { margin-top: auto; padding-top: 18px; border-top: 1px solid #edf1f4; font-size: 12px; }
+body.corporate-site.member-portal .member-catalog-empty { grid-column: 1 / -1; align-items: center; padding: 40px 24px; text-align: center; border: 1px dashed #d9e5eb; background: #fafcfd; }
+/* Sidebar accents share the member analytics palette. */
+body.corporate-site.admin-body.member-portal .admin-sidebar {
+    border-top: 4px solid var(--gpa-blue);
+    background: linear-gradient(180deg, #f0faff, #fff 38%, #fffcf3);
+}
+body.corporate-site.admin-body.member-portal .admin-sidebar .admin-workspace {
+    border-color: #d1e7ee;
+    background: linear-gradient(135deg, #e6f5fa, #f8fcfd 65%, #fff5d9);
+}
+body.corporate-site.admin-body.member-portal .admin-sidebar .admin-workspace-mark { border: 1px solid #d6e9ee; background: #fff; }
+body.corporate-site.admin-body.member-portal .admin-sidebar .admin-nav-caption { color: #537688; }
+body.corporate-site.admin-body.member-portal .admin-sidebar .admin-nav > a { min-height: 46px; margin-bottom: 4px; }
+body.corporate-site.admin-body.member-portal .admin-sidebar .admin-nav > a:hover { border-color: #e5dfca; background: #fff8e6; }
+body.corporate-site.admin-body.member-portal .admin-sidebar .admin-nav > a.is-active { border-color: #c5e4ee; color: #086e83; background: linear-gradient(110deg, #dff3fa, #f0fafc); box-shadow: inset 3px 0 #00a9ce; }
+body.corporate-site.admin-body.member-portal .admin-sidebar .admin-nav > a:nth-child(1) .admin-icon { color: #087f99; }
+body.corporate-site.admin-body.member-portal .admin-sidebar .admin-nav > a:nth-child(2) .admin-icon { color: #996e13; }
+body.corporate-site.admin-body.member-portal .admin-sidebar .admin-nav > a:nth-child(3) .admin-icon { color: #6d5094; }
+body.corporate-site.admin-body.member-portal .admin-sidebar .admin-nav > a:nth-child(4) .admin-icon { color: #347252; }
+body.corporate-site.member-portal a:focus-visible { outline: 2px solid #087f99; outline-offset: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+    body.corporate-site.member-portal :is(.gpa-quick-actions > a, .member-programme-card) { transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+    body.corporate-site.member-portal :is(.gpa-quick-actions > a, .member-programme-card):hover { transform: translateY(-3px); border-color: #a5ced9; box-shadow: 0 10px 24px #163d500c; }
+}
+@media (max-width: 1100px) {
+    body.corporate-site.member-portal .member-analytics-charts { grid-template-columns: minmax(0, 1fr); }
+    .member-welcome-art { padding-inline: 20px; }
+    .member-destination > strong { font-size: 32px; }
+}
+@media (max-width: 760px) {
+    body.corporate-site.member-portal .member-welcome { grid-template-columns: minmax(0, 1fr); }
+    .member-welcome-art { display: none; }
+    body.corporate-site.member-portal .gpa-dashboard-content { gap: 28px; }
+}
+@media (max-width: 540px) {
+    body.corporate-site.member-portal .admin-main { padding: 22px 16px; }
+    body.corporate-site.member-portal .member-analytics-stats { grid-template-columns: minmax(0, 1fr); }
+    body.corporate-site.member-portal .gpa-dashboard-content > .gpa-panel { padding: 22px; }
+    body.corporate-site.member-portal .gpa-quick-actions { grid-template-columns: minmax(0, 1fr); }
+}

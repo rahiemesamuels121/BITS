@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Client;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -29,7 +30,7 @@ class ClientController extends Controller
     public function create()
     {
         return view('clients.create', [
-            'roles' => Role::query()->orderBy('name')->get(),
+            'roles' => Role::query()->where('code', '!=', Role::ADMIN)->orderBy('name')->get(),
         ]);
     }
 
@@ -38,10 +39,10 @@ class ClientController extends Controller
         $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:254', 'unique:users,email'],
+            'email' => ['required', 'email', 'max:254', 'unique:users,email', 'unique:clients,email'],
             'password' => ['required', 'string', 'max:72', 'confirmed', Password::min(12)],
             'is_active' => ['required', 'boolean'],
-            'role_id' => ['required', 'integer', Rule::exists('roles', 'id')],
+            'role_id' => ['required', 'integer', Rule::exists('roles', 'id')->whereNot('code', Role::ADMIN)],
         ]);
         DB::transaction(function () use ($data) {
             $role = Role::query()->findOrFail($data['role_id']);
@@ -49,6 +50,7 @@ class ClientController extends Controller
             $client->role()->associate($role);
             $client->is_active = (bool) $data['is_active'];
             $client->save();
+            Client::syncAccount($client);
         });
 
         return to_route('clients.index')->with('status', 'Client account created.');
@@ -66,6 +68,7 @@ class ClientController extends Controller
                 $this->revokeAccess($client);
             }
             $client->save();
+            Client::syncAccount($client);
         });
 
         return to_route('clients.index')->with('status', $data['is_active'] ? 'Client account activated.' : 'Client account deactivated.');
@@ -87,7 +90,7 @@ class ClientController extends Controller
         $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:254', Rule::unique('users', 'email')->ignore($client->id)],
+            'email' => ['required', 'email', 'max:254', Rule::unique('users', 'email')->ignore($client->id), Rule::unique('clients', 'email')->ignore($client->clientAccount?->id)],
             'password' => ['nullable', 'string', 'max:72', 'confirmed', Password::min(12)],
             'role_id' => ['sometimes', 'required', 'integer', Rule::exists('roles', 'id')],
         ]);
@@ -110,6 +113,7 @@ class ClientController extends Controller
                 DB::table('password_reset_tokens')->where('email', $oldEmail)->delete();
             }
             $client->save();
+            Client::syncAccount($client);
         });
 
         return to_route('clients.index')->with('status', 'Client account updated.');
@@ -134,6 +138,7 @@ class ClientController extends Controller
     private function revokeAccess(User $client): void
     {
         $client->setRememberToken(Str::random(60));
+        $client->clientAccount?->forceFill(['remember_token' => Str::random(60), 'status' => $client->is_active])->save();
         if (config('session.driver') === 'database') {
             DB::connection(config('session.connection'))->table(config('session.table', 'sessions'))->where('user_id', $client->id)->delete();
         }

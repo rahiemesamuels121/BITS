@@ -18,7 +18,7 @@ class SecurityHeaders
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $response->headers->set('Content-Security-Policy', "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'");
 
-        if ($request->is('dashboard', 'dashboard/*', 'login', 'logout', 'auth/google*', 'loan-application', 'loan-application/*', 'loan-review', 'loan-review/*', 'forms/public/*')
+        if ($request->is('admin', 'admin/*', 'client/login', 'dashboard', 'dashboard/*', 'login', 'logout', 'auth/google*', 'loan-application', 'loan-application/*', 'loan-review', 'loan-review/*', 'forms/public/*')
             || $request->routeIs('gpa.account.*', 'gpa.program-registration.*', 'gpa.travel.*')
             || ($request->hasSession() && $request->session()->has('gpa.account'))
             || $request->user()) {

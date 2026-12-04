@@ -10,7 +10,6 @@
 .admin-body .client-assignment-details { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--admin-line); }
 .admin-body .client-assignment-details h4 { margin: 0; font-size: 15px; font-weight: 600; color: var(--admin-ink); }
 .admin-body .client-assignment-details > p { margin: 8px 0 12px; }
-.admin-body .client-dashboard-grid { display: grid; grid-template-columns: minmax(260px, 330px) minmax(0, 1fr); gap: 28px; align-items: start; }
 .admin-body .client-account-card, .admin-body .client-contracts-section { min-width: 0; scroll-margin-top: 104px; }
 .admin-body .client-account-profile { display: flex; align-items: center; gap: 16px; padding: 26px; border-bottom: 1px solid var(--admin-line); background: #f8fbfc; }
 .admin-body .client-account-avatar { display: grid; place-items: center; flex: none; width: 58px; height: 58px; border-radius: 16px; border: 1px solid #cde3e5; background: #e9f5f5; color: #08777c; font-size: 21px; font-weight: 600; }
@@ -47,12 +46,10 @@
 .admin-body .client-contract-empty h3 { margin: 0 0 12px; color: var(--admin-ink); font-size: 21px; font-weight: 600; }
 .admin-body .client-contract-empty p { max-width: 380px; margin: 0 auto; color: var(--admin-muted); font-size: 14px; line-height: 1.8; }
 @media (max-width: 1100px) {
-    .admin-body .client-dashboard-grid { grid-template-columns: 1fr; gap: 28px; }
     .admin-body .client-account-details dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
     .admin-body .client-account-details dl > div:nth-last-child(2) { border: 0; }
 }
 @media (max-width: 560px) {
-    .admin-body .client-dashboard-heading .admin-button { width: 100%; }
     .admin-body .client-account-profile { padding: 22px; }
     .admin-body .client-account-details { padding: 22px 22px 8px; }
     .admin-body .client-account-details dl { display: block; }

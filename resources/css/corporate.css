@@ -1,0 +1,658 @@
+/* Shared presentation for public pages, forms and account workspaces. */
+body.corporate-site {
+    --gpa-blue: #00a9ce;
+    --gpa-gold: #fdb813;
+    --gpa-ink: #1a2e3b;
+    --gpa-radius: 8px;
+    --corporate-control-radius: 4px;
+    --gpa-line: #d9e1e7;
+    --gpa-surface: #f4f6f8;
+    --gpa-blue-tint: #edf6f9;
+    --gpa-gold-tint: #fffbf0;
+    --bits-teal: var(--gpa-blue);
+    --bits-orange: var(--gpa-gold);
+    --bits-cyan: var(--gpa-blue);
+    --bits-black: var(--gpa-ink);
+    --accent: var(--gpa-ink);
+    --muted: var(--gpa-ink);
+    --line: var(--gpa-line);
+    color: var(--gpa-ink);
+    font-weight: 400;
+    line-height: 1.65;
+    background: #fff;
+}
+
+body.corporate-site .ambient-background { display: none; }
+body.corporate-site .page-shell { --page-gutter: clamp(20px, 5vw, 80px); }
+body.corporate-site .gpa-container { width: min(calc(100% - 2 * var(--page-gutter, 24px)), 1280px); }
+body.corporate-site :is(.gpa-panel, .auth-card, .admin-card, .admin-stat, .premium-stat,
+    .premium-dashboard-record-card, .dashboard-comparison, .client-account-card, .client-contract-card,
+    .client-overview-card, .client-responses-card, .clients-table-container, .fm-form-card,
+    .fm-create-card, .fm-empty, .form-renderer, .fr-message, .purpose-card, .expertise-card,
+    .gpa-dashboard-sidebar, .gpa-dialog, .fb-field-card, .fb-panel, .gpa-receipt) {
+    border-radius: var(--gpa-radius) !important;
+    box-shadow: 0 2px 8px #1a2e3b06 !important;
+}
+
+body.corporate-site :is(.gpa-button, .button, .admin-button, .cta-button, .login-portals,
+    .login-portals a, .gpa-profile-links, .gpa-program-links, .gpa-card-icon, .fm-form-icon,
+    .fm-empty-icon, .gpa-notice, .gpa-error, .status-banner, .gpa-status-badge,
+    .admin-status, .fm-status, .gpa-auth-intro, .gpa-auth-form) { border-radius: var(--corporate-control-radius) !important; }
+
+body.corporate-site :is(.gpa-field, .auth-field, .fm-stack, .fr-field, .fm-filters) :is(input:not([type='checkbox']):not([type='radio']), select, textarea) {
+    border-radius: var(--corporate-control-radius);
+    border-color: #b9c7d0;
+    background: #fff;
+    box-shadow: none;
+    color: var(--gpa-ink);
+}
+
+body.corporate-site :is(a, button, summary, input, select, textarea):focus-visible {
+    outline: 2px solid var(--gpa-blue);
+    outline-offset: 3px;
+}
+
+body.corporate-site.gpa-site :is(h1, h2, h3, h4) { font-weight: 600; letter-spacing: -.025em; }
+body.corporate-site.gpa-site .gpa-eyebrow { font-size: 11px; font-weight: 650; letter-spacing: .16em; }
+body.corporate-site.gpa-site .gpa-eyebrow::before { width: 24px; height: 2px; background: var(--gpa-gold); }
+body.corporate-site.gpa-site .gpa-section { padding-block: clamp(48px, 6vw, 80px); }
+body.corporate-site.gpa-site .gpa-section h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.2; }
+body.corporate-site.gpa-site .gpa-section-intro { align-items: center; margin-bottom: 32px; gap: 24px; }
+body.corporate-site.gpa-site .gpa-section-intro > p { font-size: 15px; line-height: 1.8; }
+body.corporate-site.gpa-site .gpa-grid { gap: 24px; align-items: stretch; }
+body.corporate-site.gpa-site .gpa-panel {
+    padding: clamp(24px, 3vw, 36px);
+    border: 1px solid var(--gpa-line);
+    background: #fff;
+}
+
+body.corporate-site.gpa-site .gpa-panel h3 { font-size: 22px; line-height: 1.35; }
+body.corporate-site.gpa-site .gpa-panel p { font-size: 15px; line-height: 1.8; }
+body.corporate-site.gpa-site .gpa-card-icon {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--gpa-line);
+    color: var(--gpa-ink);
+    background: var(--gpa-blue-tint);
+}
+
+body.corporate-site.gpa-site .gpa-panel.gpa-pathway {
+    border-top: 3px solid var(--gpa-blue);
+    background: #fff;
+    transition: border-color .2s ease;
+}
+body.corporate-site.gpa-site .gpa-pathway:hover { border-color: var(--gpa-blue); transform: none; }
+body.corporate-site.gpa-site .gpa-pathway strong { padding-top: 20px; font-size: 13px; font-weight: 600; }
+body.corporate-site.gpa-site .gpa-button { min-height: 46px; padding: 12px 22px; font-size: 14px; font-weight: 600; }
+body.corporate-site.gpa-site .gpa-button-outline { border-color: #aebdc8; background: #fff; }
+body.corporate-site.gpa-site .gpa-button-gold { border-color: var(--gpa-gold); background: var(--gpa-gold); }
+body.corporate-site.gpa-site .gpa-button-blue { border-color: var(--gpa-blue); background: var(--gpa-blue); }
+body.corporate-site.gpa-site .gpa-image-layout img { border-radius: var(--gpa-radius); box-shadow: none; }
+
+body.corporate-site.gpa-site .gpa-home-page :is(.gpa-surface, .gpa-tint-blue) { background: var(--gpa-surface); }
+body.corporate-site.gpa-site #what-we-do { border-bottom: 1px solid var(--gpa-line); background: #fff; }
+body.corporate-site.gpa-site #what-we-do h2 { font-size: clamp(28px, 3vw, 40px); font-weight: 600; }
+body.corporate-site.gpa-site .gpa-home-page .gpa-process { counter-reset: process; padding-left: 0; gap: 24px; list-style: none; }
+body.corporate-site.gpa-site .gpa-process li { padding-top: 20px; border-top: 2px solid var(--gpa-blue); }
+body.corporate-site.gpa-site .gpa-home-page .gpa-process li::before {
+    counter-increment: process;
+    content: '0' counter(process);
+    display: block;
+    margin-bottom: 18px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .12em;
+}
+body.corporate-site.gpa-site .gpa-testimonial { border-left: 3px solid var(--gpa-gold); }
+body.corporate-site.gpa-site .gpa-testimonial blockquote { font-size: 18px; line-height: 1.8; }
+body.corporate-site.gpa-site .gpa-home-page .gpa-callout { padding-block: 64px; border-top: 1px solid var(--gpa-line); background: var(--gpa-blue-tint); }
+body.corporate-site.gpa-site .gpa-home-page .gpa-callout .gpa-section-intro { flex-direction: row; text-align: left; }
+body.corporate-site.gpa-site .gpa-home-page .gpa-callout h2 { max-width: 620px; font-size: clamp(28px, 3vw, 40px); }
+
+/* Internal public pages use a consistent heading band and editorial content grid. */
+body.corporate-site.gpa-site .gpa-page-hero {
+    padding-block: clamp(40px, 5vw, 64px);
+    border-bottom: 1px solid var(--gpa-line);
+    background: var(--gpa-surface);
+}
+body.corporate-site.gpa-site .gpa-page-hero h1 { max-width: 1000px; font-size: clamp(32px, 4.2vw, 56px); line-height: 1.15; }
+body.corporate-site.gpa-site .gpa-page-hero p:not(.gpa-eyebrow) { max-width: 760px; margin-top: 20px; font-size: 17px; line-height: 1.8; }
+body.corporate-site.gpa-site .gpa-contact-card { border-top: 3px solid var(--gpa-blue); }
+body.corporate-site.gpa-site .gpa-contact-form { border-top: 3px solid var(--gpa-gold); }
+body.corporate-site.gpa-site .gpa-footer { border-top: 3px solid var(--gpa-gold); padding-block: 56px 24px; background: var(--gpa-surface); }
+body.corporate-site.gpa-site .gpa-footer-grid { grid-template-columns: 1.5fr 1fr 1fr; gap: 48px; }
+body.corporate-site.gpa-site .gpa-footer-grid > :not(:first-child) { padding-left: 32px; border-left: 1px solid #cbd6de; }
+body.corporate-site.gpa-site .gpa-footer h2 { margin-bottom: 20px; font-size: 12px; text-transform: uppercase; letter-spacing: .12em; }
+body.corporate-site.gpa-site .gpa-footer ul { gap: 10px; font-size: 14px; }
+body.corporate-site.gpa-site .gpa-footer p { font-size: 14px; line-height: 1.8; }
+
+/* Keep legacy service content aligned with the same flat card system. */
+body.corporate-site #what-we-do :is(.expertise-summary, .expertise-capabilities, .expertise-cta) { border-radius: var(--gpa-radius); background: #fff; }
+body.corporate-site #what-we-do .expertise-card { border-top: 3px solid var(--gpa-blue); transform: none; }
+body.corporate-site #what-we-do .expertise-summary { padding: 28px; }
+body.corporate-site #what-we-do .expertise-summary::before { content: none; }
+body.corporate-site #what-we-do .expertise-icon { border-radius: var(--corporate-control-radius); background: var(--gpa-blue-tint); }
+body.corporate-site :is(.purpose-card, .get-started-section) { background: var(--gpa-surface); }
+body.corporate-site .about-symbol :is(.orbit, .orbit-dot) { display: none; }
+
+/* Login, applications, and member workspaces. */
+body.corporate-site.gpa-site .auth-shell { padding-block: 64px; background: var(--gpa-surface); }
+body.corporate-site.gpa-site .auth-card { padding: 36px; border: 1px solid var(--gpa-line); border-top: 4px solid var(--gpa-blue); background: #fff; }
+body.corporate-site.gpa-site .auth-card h1 { font-size: 32px; line-height: 1.25; }
+body.corporate-site.gpa-site .auth-description { font-size: 16px; line-height: 1.7; }
+body.corporate-site.gpa-site .auth-submit { border-radius: var(--corporate-control-radius); box-shadow: none; }
+body.corporate-site.gpa-site .gpa-auth-intro { border-top: 4px solid var(--gpa-blue); background: var(--gpa-surface); }
+body.corporate-site.gpa-site .gpa-auth-form { border-top: 4px solid var(--gpa-gold); }
+body.corporate-site.gpa-site .gpa-quick-actions a { border: 1px solid var(--gpa-line); border-radius: var(--corporate-control-radius); background: #fff; }
+body.corporate-site.gpa-site .gpa-wizard-nav button { border-radius: var(--corporate-control-radius); }
+body.corporate-site .form-renderer { border: 1px solid var(--gpa-line); border-top: 3px solid var(--gpa-blue); background: #fff; }
+body.corporate-site .fr-message { border: 1px solid var(--gpa-line); background: #fff; }
+
+/* Client and administrative workspaces retain their existing controls and charts. */
+body.corporate-site.admin-body:is(.admin-portal, .client-portal) {
+    --admin-ink: var(--gpa-ink);
+    --admin-muted: #536371;
+    --admin-line: var(--gpa-line);
+    --admin-accent: var(--gpa-ink);
+    background: var(--gpa-surface);
+}
+body.corporate-site.admin-body:is(.admin-portal, .client-portal) .admin-sidebar { border-right: 1px solid var(--gpa-line); background: #fff; }
+body.corporate-site.admin-body:is(.admin-portal, .client-portal) .admin-sidebar :is(.brand-name, .admin-nav-caption, .admin-website-link, .admin-workspace, .admin-workspace strong, .admin-workspace div > span) { color: var(--gpa-ink); }
+body.corporate-site.admin-body:is(.admin-portal, .client-portal) .admin-workspace { border: 1px solid var(--gpa-line); border-radius: var(--corporate-control-radius); background: var(--gpa-surface); }
+body.corporate-site.admin-body:is(.admin-portal, .client-portal) .admin-nav > a { border-radius: var(--corporate-control-radius); color: var(--gpa-ink); font-weight: 500; }
+body.corporate-site.admin-body:is(.admin-portal, .client-portal) .admin-nav > a:is(:hover, .is-active) { border-color: var(--gpa-line); color: var(--gpa-ink); background: var(--gpa-blue-tint); box-shadow: inset 3px 0 var(--gpa-blue); }
+body.corporate-site.admin-body:is(.admin-portal, .client-portal) .admin-nav > a.is-active .admin-icon { color: var(--gpa-ink); }
+body.corporate-site.admin-body:is(.admin-portal, .client-portal) .admin-demo-card { border: 1px solid var(--gpa-line); border-top: 3px solid var(--gpa-gold); border-radius: var(--corporate-control-radius); color: var(--gpa-ink); background: var(--gpa-surface); }
+body.corporate-site.admin-body:is(.admin-portal, .client-portal) .admin-demo-card :is(p, span, .admin-icon) { color: var(--gpa-ink); }
+body.corporate-site.admin-body:is(.admin-portal, .client-portal) .admin-topbar { min-height: 80px; border-bottom: 1px solid var(--gpa-line); background: #fff; }
+body.corporate-site.admin-body #admin-main :is(.premium-stat, .admin-card, .dashboard-comparison, .client-overview-card, .client-account-card, .client-contract-card, .fm-form-card, .fm-create-card) { border: 1px solid var(--gpa-line); background: #fff; }
+body.corporate-site.admin-body #admin-main :is(.premium-stat, .admin-stat) { border-top: 3px solid var(--gpa-blue); }
+body.corporate-site.admin-body #admin-main .premium-stat > strong { color: var(--gpa-ink); font-weight: 600; }
+body.corporate-site.admin-body #admin-main :is(.admin-page-heading h1, .admin-card-heading h2) { color: var(--gpa-ink); font-weight: 600; }
+body.corporate-site.admin-body #admin-main :is(.admin-card-heading, .fb-toolbar, .fm-toolbar) { border-bottom-color: var(--gpa-line); background: #fff; }
+body.corporate-site.admin-body #admin-main :is(.clients-table-container, .admin-table-scroll) { border: 1px solid var(--gpa-line); }
+body.corporate-site.admin-body #admin-main :is(.clients-table, .admin-table, .fm-response-table) th { padding-block: 15px; border-bottom: 1px solid var(--gpa-line); color: var(--gpa-ink); background: var(--gpa-surface); font-size: 11px; letter-spacing: .07em; text-transform: uppercase; }
+body.corporate-site.admin-body #admin-main :is(.clients-table, .admin-table, .fm-response-table) td { border-bottom-color: #e8edf1; }
+body.corporate-site.admin-body:is(.admin-portal, .client-portal) .admin-button-primary { border-color: var(--gpa-gold); color: var(--gpa-ink); background: var(--gpa-gold); box-shadow: none; }
+body.corporate-site.loan-review { background: var(--gpa-surface); }
+body.corporate-site.loan-review .loan-review-header { border-bottom: 1px solid var(--gpa-line); background: #fff; }
+
+@media (max-width: 767px) {
+    body.corporate-site.gpa-site .gpa-section-intro { align-items: flex-start; flex-direction: column; }
+    body.corporate-site.gpa-site .gpa-home-page .gpa-callout .gpa-section-intro { align-items: flex-start; flex-direction: column; }
+    body.corporate-site.gpa-site .gpa-home-page .gpa-callout .gpa-actions { justify-content: flex-start; }
+    body.corporate-site.gpa-site .gpa-footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+    body.corporate-site.gpa-site .gpa-footer-grid > :first-child { grid-column: 1 / -1; }
+    body.corporate-site.gpa-site .gpa-footer-grid > :not(:first-child) { padding-left: 0; border-left: 0; }
+    body.corporate-site.gpa-site .auth-card { padding: 28px 24px; }
+}
+
+@media (max-width: 480px) {
+    body.corporate-site.gpa-site .gpa-home-hero .gpa-actions { align-items: stretch; flex-direction: column; }
+    body.corporate-site.gpa-site .gpa-home-hero .gpa-actions a { width: 100%; text-align: center; }
+    body.corporate-site.gpa-site .gpa-grid { gap: 16px; }
+    body.corporate-site.gpa-site .gpa-panel { padding: 24px 20px; }
+    body.corporate-site.gpa-site .gpa-footer-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.corporate-site .gpa-panel { transition: none; }
+}
+
+/* GPA brand colours on the full-width homepage masthead. */
+body.corporate-site.gpa-site .gpa-home-hero {
+    border-bottom: 4px solid var(--gpa-gold);
+    background: var(--gpa-blue-tint);
+}
+
+body.corporate-site.gpa-site .gpa-home-page .gpa-carousel-photos::after {
+    background: linear-gradient(90deg,
+        color-mix(in srgb, var(--gpa-blue) 12%, white) 0%,
+        color-mix(in srgb, var(--gpa-blue) 8%, #ffffffed) 43%,
+        #ffffff26 100%);
+}
+
+body.corporate-site.gpa-site .gpa-home-hero .gpa-hero-description {
+    padding-left: 20px;
+    border-left: 3px solid var(--gpa-blue);
+    color: var(--gpa-ink);
+}
+
+body.corporate-site.gpa-site .gpa-home-hero .gpa-button-gold {
+    border-color: var(--gpa-gold);
+    color: var(--gpa-ink);
+    background: var(--gpa-gold);
+}
+
+body.corporate-site.gpa-site .gpa-home-hero .gpa-button-outline {
+    border-color: var(--gpa-blue);
+    color: var(--gpa-ink);
+    background: var(--gpa-blue);
+}
+
+body.corporate-site.gpa-site .gpa-carousel-controls [aria-pressed='true']::before {
+    border-color: var(--gpa-gold);
+    background: var(--gpa-gold);
+}
+
+/* Branded title bands shared by public pages and account workspaces. */
+body.corporate-site.gpa-site .gpa-page-hero {
+    border-bottom: 4px solid var(--gpa-gold);
+    color: var(--gpa-ink);
+    background: var(--gpa-blue);
+}
+
+body.corporate-site.gpa-site .gpa-page-hero .gpa-eyebrow::before {
+    background: var(--gpa-gold);
+}
+
+body.corporate-site.gpa-site .gpa-dashboard-heading,
+body.corporate-site.admin-body #admin-main .admin-page-heading {
+    padding: clamp(20px, 3vw, 32px);
+    border-bottom: 4px solid var(--gpa-gold);
+    border-radius: 0;
+    color: var(--gpa-ink);
+    background: var(--gpa-blue);
+}
+
+body.corporate-site.admin-body #admin-main .admin-page-heading :is(h1, p, .admin-eyebrow),
+body.corporate-site.gpa-site .gpa-dashboard-heading :is(h1, p, .gpa-eyebrow) {
+    color: var(--gpa-ink);
+}
+
+body.corporate-site .fr-header {
+    padding: clamp(20px, 3vw, 32px);
+    border-bottom: 4px solid var(--gpa-gold);
+    color: var(--gpa-ink);
+    background: var(--gpa-blue);
+}
+
+body.corporate-site .fr-header :is(h1, p) { color: var(--gpa-ink); }
+
+body.corporate-site.gpa-site .auth-card > h1 {
+    padding: 16px 20px;
+    border-left: 4px solid var(--gpa-gold);
+    color: var(--gpa-ink);
+    background: var(--gpa-blue);
+}
+
+body.corporate-site.loan-review .loan-review-header {
+    border-bottom: 4px solid var(--gpa-gold);
+    color: var(--gpa-ink);
+    background: var(--gpa-blue);
+}
+
+body.corporate-site #what-we-do .expertise-card[open] .expertise-summary {
+    border-radius: var(--gpa-radius) var(--gpa-radius) 0 0;
+}
+
+body.corporate-site #what-we-do .expertise-capabilities {
+    border-radius: 0 0 var(--gpa-radius) var(--gpa-radius);
+}
+
+body.corporate-site.gpa-site .gpa-card-icon,
+body.corporate-site #what-we-do .expertise-icon {
+    border-radius: 6px !important;
+}
+
+/* Public program discovery. */
+body.corporate-site.gpa-site .gpa-programs-page {
+    background: #f7f9fb;
+    padding-bottom: 72px;
+}
+
+body.corporate-site.gpa-site .gpa-page-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: 52px 84px;
+    border-bottom: 0;
+    background: linear-gradient(110deg, var(--gpa-blue), #69cfdf);
+}
+
+body.corporate-site.gpa-site .gpa-page-hero::after {
+    position: absolute;
+    z-index: -1;
+    top: -100px;
+    right: -60px;
+    width: 480px;
+    height: 480px;
+    border: 1px solid #ffffff40;
+    border-radius: 50%;
+    box-shadow: 0 0 0 64px #ffffff0d, 0 0 0 128px #ffffff08;
+    content: '';
+    pointer-events: none;
+}
+
+body.corporate-site.gpa-site .gpa-page-hero h1 {
+    margin-block: 18px 0;
+    font-size: clamp(38px, 5vw, 60px);
+    font-weight: 600;
+    letter-spacing: -.045em;
+}
+
+body.corporate-site.gpa-site .gpa-page-hero p:not(.gpa-eyebrow) {
+    max-width: 600px;
+    margin-top: 18px;
+    font-size: 17px;
+}
+
+body.corporate-site.gpa-site .programs-catalog { position: relative; }
+body.corporate-site.gpa-site .gpa-programs-page .gpa-program-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 24px;
+    margin: -34px 0 44px;
+    padding: 18px 20px 18px 28px;
+    border: 1px solid #e2e8ee;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 32px #1a2e3b0a;
+}
+
+body.corporate-site.gpa-site .gpa-programs-page .gpa-program-filters .gpa-field { gap: 5px; }
+body.corporate-site.gpa-site .gpa-programs-page .gpa-program-filters label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+body.corporate-site.gpa-site .gpa-programs-page .gpa-program-filters :is(input, select) {
+    min-height: 34px;
+    padding: 4px 0;
+    border: 0;
+    border-radius: 4px;
+    color: var(--gpa-ink);
+    background: transparent;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+body.corporate-site.gpa-site .gpa-programs-page .gpa-program-filters input::placeholder { color: #687b88; font-weight: 400; }
+body.corporate-site.gpa-site .program-search-input { display: flex; align-items: center; gap: 10px; min-width: 0; }
+body.corporate-site.gpa-site .program-search-input > span { display: flex; flex: none; }
+body.corporate-site.gpa-site .program-search-input svg { width: 19px; height: 19px; }
+body.corporate-site.gpa-site .program-type-control { padding-left: 24px; border-left: 1px solid #e2e8ee; }
+body.corporate-site.gpa-site .gpa-programs-page .program-search-submit {
+    display: inline-flex;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 50px;
+    padding-inline: 24px;
+    border-radius: 8px !important;
+}
+
+body.corporate-site.gpa-site .program-search-submit span { display: flex; }
+body.corporate-site.gpa-site .program-search-submit svg { width: 18px; height: 18px; }
+body.corporate-site.gpa-site .programs-results-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+body.corporate-site.gpa-site .programs-results-heading h2 { font-size: 23px; font-weight: 600; letter-spacing: -.025em; }
+body.corporate-site.gpa-site .programs-results-heading p { margin: 6px 0 0; font-size: 13px; }
+body.corporate-site.gpa-site .programs-reset { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; text-underline-offset: 4px; }
+body.corporate-site.gpa-site .programs-reset:hover { text-decoration: underline; }
+body.corporate-site.gpa-site .programs-reset span { display: flex; }
+body.corporate-site.gpa-site .programs-reset svg { width: 15px; height: 15px; }
+body.corporate-site.gpa-site .programs-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(40px, 6vw, 72px) 24px;
+    border: 1px solid #e2e8ee;
+    border-radius: 12px;
+    background: #fff;
+    text-align: center;
+}
+body.corporate-site.gpa-site .programs-empty h2 { font-size: clamp(23px, 3vw, 29px); }
+body.corporate-site.gpa-site .programs-empty p { max-width: 420px; margin: 14px 0 26px; font-size: 15px; line-height: 1.8; }
+body.corporate-site.gpa-site .programs-empty .gpa-button { border-color: #d5e0e8; font-size: 13px; }
+body.corporate-site.gpa-site .programs-empty .gpa-button span { margin-left: 12px; }
+body.corporate-site.gpa-site .program-catalog-card { display: flex; flex-direction: column; gap: 20px; padding: 28px; background: #fff; }
+body.corporate-site.gpa-site .program-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+body.corporate-site.gpa-site .program-card-icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 12px; background: var(--gpa-blue-tint); }
+body.corporate-site.gpa-site .program-card-icon svg { width: 24px; height: 24px; }
+body.corporate-site.gpa-site .program-card-meta .program-category { margin: 0; padding: 5px 9px; border: 1px solid #ece4c9; border-radius: 5px; background: var(--gpa-gold-tint); font-size: 11px; font-weight: 500; line-height: 1.5; text-align: right; }
+body.corporate-site.gpa-site .program-catalog-card h3 { margin: 0; font-size: 22px; font-weight: 600; line-height: 1.35; }
+body.corporate-site.gpa-site .program-catalog-card .program-card-description { margin: 0; font-size: 14px; line-height: 1.85; }
+
+@media (max-width: 767px) {
+    body.corporate-site.gpa-site .gpa-programs-page .gpa-program-filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; padding: 20px; }
+    body.corporate-site.gpa-site .program-search-control { grid-column: 1 / -1; }
+    body.corporate-site.gpa-site .program-type-control { padding-left: 0; border-left: 0; }
+    body.corporate-site.gpa-site .gpa-page-hero { padding-block: 36px 72px; }
+}
+
+@media (max-width: 480px) {
+    body.corporate-site.gpa-site .gpa-programs-page .gpa-program-filters { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    body.corporate-site.gpa-site .program-type-control { padding-top: 16px; border-top: 1px solid #e2e8ee; }
+    body.corporate-site.gpa-site .gpa-programs-page .program-search-submit { justify-content: center; }
+    body.corporate-site.gpa-site .programs-empty .gpa-button { width: 100%; }
+}
+
+/* The same branded heading treatment in compact account and form layouts. */
+body.corporate-site.gpa-site :is(.gpa-dashboard-heading, .gpa-auth-intro),
+body.corporate-site.admin-body #admin-main .admin-page-heading,
+body.corporate-site .fr-header,
+body.corporate-site.gpa-site .auth-card > h1,
+body.corporate-site.loan-review .loan-review-header {
+    border: 0;
+    color: var(--gpa-ink);
+    background:
+        radial-gradient(circle at calc(100% + 40px) 50%, transparent 120px, #ffffff35 121px, transparent 122px, transparent 170px, #ffffff12 171px, transparent 172px),
+        linear-gradient(110deg, var(--gpa-blue), #69cfdf);
+}
+
+body.corporate-site.gpa-site .gpa-auth-intro :is(h1, h2),
+body.corporate-site .fr-header h1,
+body.corporate-site.gpa-site .gpa-dashboard-heading h1,
+body.corporate-site.admin-body #admin-main .admin-page-heading h1 {
+    font-weight: 600;
+    letter-spacing: -.04em;
+    line-height: 1.2;
+}
+
+/* Condensed expertise catalog, aligned with the public program cards. */
+body.corporate-site.gpa-site .gpa-expertise-page { background: #f7f9fb; }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do {
+    padding-block: 40px 64px;
+    border-bottom: 0;
+    background: transparent;
+}
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-heading {
+    max-width: none;
+    margin: 0 0 24px;
+    text-align: left;
+}
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do h2 { font-size: 24px; letter-spacing: -.025em; }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-heading p { margin: 8px 0 0; font-size: 14px; }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-grid { gap: 24px; }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-card { border: 1px solid var(--gpa-line); background: #fff; }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-summary { min-height: 280px; padding: 24px; background: #fff; }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-summary h3 { margin: 20px 0 12px; font-size: 20px; line-height: 1.35; }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-description { margin-bottom: 20px; font-size: 14px; line-height: 1.75; }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-icon { width: 44px; height: 44px; border-color: #d9e8ed; background: var(--gpa-blue-tint); color: var(--gpa-ink); }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-card-index { color: var(--gpa-ink); font-size: 11px; opacity: .55; }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-interaction { padding-top: 16px; font-size: 12px; color: var(--gpa-ink); }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-indicator { width: 28px; height: 28px; border-radius: 6px; border-color: var(--gpa-line); }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-capabilities { background: #fff; }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-capabilities-inner { margin-inline: 24px; padding-block: 20px 24px; }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-capabilities li { position: relative; display: block; padding: 9px 0 9px 14px; font-size: 13px; line-height: 1.75; }
+body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-capabilities li::before { position: absolute; top: 19px; left: 0; width: 4px; height: 4px; background: var(--gpa-blue); content: ''; }
+body.corporate-site.gpa-site .gpa-expertise-page .expertise-next-step { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px; margin-top: 32px; border-left: 3px solid var(--gpa-gold); }
+body.corporate-site.gpa-site .gpa-expertise-page .expertise-next-step > div:first-child { flex: 1 1 400px; }
+body.corporate-site.gpa-site .gpa-expertise-page .expertise-next-step h2 { font-size: 22px !important; line-height: 1.35; }
+body.corporate-site.gpa-site .gpa-expertise-page .expertise-next-step p { max-width: 640px; margin: 12px 0 0; font-size: 14px; }
+body.corporate-site.gpa-site .gpa-expertise-page .footer-contact { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 24px; width: 100%; margin: 0; padding: 0; color: var(--gpa-ink); font-style: normal; }
+body.corporate-site.gpa-site .gpa-expertise-page .footer-contact > div:last-child { grid-column: auto; }
+body.corporate-site.gpa-site .gpa-expertise-page .footer-contact-label { font-size: 10px; letter-spacing: .1em; }
+body.corporate-site.gpa-site .gpa-expertise-page .footer-contact :is(a, .footer-mailing-address) { font-size: 14px; }
+
+@media (max-width: 767px) {
+    body.corporate-site.gpa-site .gpa-expertise-page #what-we-do .expertise-summary { min-height: 0; }
+    body.corporate-site.gpa-site .gpa-expertise-page .footer-contact { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+
+body.corporate-site.gpa-login-page { background: var(--gpa-surface); }
+body.corporate-site .standalone-login-shell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    gap: 24px;
+    padding: 48px 20px;
+}
+body.corporate-site .standalone-login-back {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(100%, 480px);
+    color: var(--gpa-ink);
+    font-size: 14px;
+    font-weight: 500;
+    text-underline-offset: 4px;
+}
+body.corporate-site .standalone-login-back:hover { text-decoration: underline; }
+body.corporate-site .standalone-login-shell > .status-banner { width: min(100%, 480px); }
+
+@media (max-width: 540px) {
+    body.corporate-site .standalone-login-shell { justify-content: flex-start; gap: 20px; padding: 24px 16px; }
+}
+
+/* A shared backdrop for member, client and applicant authentication. */
+body.corporate-site.gpa-login-page,
+body.corporate-site.gpa-site:has(.gpa-auth-layout, .auth-shell) {
+    background:
+        radial-gradient(ellipse at 8% 12%, #00a9ce24, transparent 48%),
+        radial-gradient(ellipse at 94% 80%, #efc3582b, transparent 46%),
+        linear-gradient(135deg, #edf6fa, #f8fafc 48%, #f5f2e9);
+    background-attachment: fixed;
+}
+
+body.corporate-site.gpa-login-page::before,
+body.corporate-site.gpa-site:has(.gpa-auth-layout, .auth-shell)::before {
+    position: fixed;
+    z-index: 0;
+    inset: 0;
+    content: '';
+    pointer-events: none;
+    background-image:
+        linear-gradient(#176c8010 1px, transparent 1px),
+        linear-gradient(90deg, #176c8010 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: linear-gradient(135deg, #0009, transparent 70%);
+}
+
+body.corporate-site .standalone-login-shell,
+body.corporate-site.gpa-site:has(.gpa-auth-layout, .auth-shell) .page-shell {
+    position: relative;
+    z-index: 1;
+}
+
+body.corporate-site.gpa-site :is(.gpa-login-card, .auth-shell > .auth-card, .gpa-auth-form) {
+    border-color: #d8e5ec;
+    background: #fffffffa;
+    box-shadow: 0 24px 70px #183e5614, 0 4px 14px #183e5608;
+}
+
+body.corporate-site.gpa-site .gpa-auth-intro {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 0 0, #00a9ce20, transparent 65%),
+        linear-gradient(145deg, #edf7fa, #f9f5e8);
+}
+
+body.corporate-site.gpa-site .gpa-auth-intro::after {
+    position: absolute;
+    right: -100px;
+    bottom: -90px;
+    width: 300px;
+    height: 300px;
+    border: 1px solid #00a9ce24;
+    border-radius: 50%;
+    box-shadow: 0 0 0 36px #00a9ce07, 0 0 0 72px #00a9ce05;
+    content: '';
+    pointer-events: none;
+}
+
+@media (max-width: 540px) {
+    body.corporate-site.gpa-login-page,
+    body.corporate-site.gpa-site:has(.gpa-auth-layout, .auth-shell) {
+        background-attachment: scroll;
+    }
+}
+
+/* Illustrated public catalog empty states. */
+body.corporate-site.gpa-site .gpa-catalog-empty {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(48px, 7vw, 88px) 24px;
+    border: 1px solid #dce8ed;
+    border-radius: 16px;
+    background: radial-gradient(ellipse at 50% 0, #e9f7fb 0, transparent 62%), #fff;
+    box-shadow: 0 8px 32px #1b405606;
+}
+.gpa-empty-art { position: relative; display: grid; place-items: center; width: 160px; height: 140px; margin-bottom: 24px; }
+.gpa-empty-orbit { position: absolute; width: 138px; height: 138px; border: 1px dashed #91cbdc; border-radius: 50%; transform: rotate(-20deg); }
+.gpa-empty-orbit::before,
+.gpa-empty-orbit::after { position: absolute; width: 10px; height: 10px; border-radius: 50%; content: ''; background: var(--gpa-gold); }
+.gpa-empty-orbit::before { top: 12px; right: 12px; }
+.gpa-empty-orbit::after { bottom: 12px; left: 12px; width: 7px; height: 7px; background: var(--gpa-blue); }
+.gpa-empty-main-icon { display: grid; place-items: center; width: 88px; height: 88px; border: 1px solid #cce6ef; border-radius: 24px; color: #087f9d; background: linear-gradient(145deg, #fff, #e1f4fa); box-shadow: 0 12px 24px #0085aa15; transform: rotate(-7deg); }
+.gpa-empty-main-icon svg { width: 40px; height: 40px; transform: rotate(7deg); }
+.gpa-empty-badge { position: absolute; right: 24px; bottom: 16px; display: grid; place-items: center; width: 34px; height: 34px; border: 3px solid #fff; border-radius: 12px; color: var(--gpa-ink); background: var(--gpa-gold); box-shadow: 0 4px 12px #183e5612; }
+.gpa-empty-badge svg { width: 17px; height: 17px; }
+.gpa-empty-label { margin-bottom: 12px; color: #397285; font-size: 11px; font-weight: 700; letter-spacing: .12em; line-height: 1.7; text-transform: uppercase; }
+body.corporate-site.gpa-site .gpa-catalog-empty h2 { margin: 0; font-size: clamp(25px, 3.5vw, 36px); letter-spacing: -.035em; }
+body.corporate-site.gpa-site .gpa-catalog-empty p { max-width: 470px; color: var(--gpa-muted); }
+.gpa-empty-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.gpa-catalog-empty .gpa-button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; }
+.gpa-catalog-empty .gpa-button svg { flex: none; width: 18px; height: 18px; }
+@media (max-width: 540px) {
+    .gpa-empty-actions { width: 100%; flex-direction: column; }
+    body.corporate-site.gpa-site .gpa-catalog-empty .gpa-button { white-space: normal; }
+}
+
+/* Member content uses the same workspace shell and cards as the client portal. */
+body.corporate-site.member-portal .gpa-dashboard-content { gap: 28px; }
+body.corporate-site.member-portal .gpa-dashboard-heading { margin: 0; }
+body.corporate-site.member-portal .gpa-dashboard-heading h1 { font-size: clamp(28px, 3vw, 36px); }
+body.corporate-site.member-portal .gpa-dashboard-content > .gpa-panel { padding: 28px; border: 1px solid var(--gpa-line); border-radius: 16px; background: #fff; box-shadow: var(--admin-shadow); }
+body.corporate-site.member-portal .client-overview-card h3 { color: var(--gpa-ink); font-size: 21px; line-height: 1.35; }
+body.corporate-site.member-portal .client-overview-card small { margin-bottom: 8px; color: var(--gpa-muted); font-size: 12px; }
+body.corporate-site.member-portal .client-overview-card p { margin-bottom: 0; }
+body.corporate-site.member-portal .gpa-quick-actions a { border: 1px solid var(--gpa-line); background: var(--gpa-surface); }
+@media (max-width: 1100px) {
+    body.corporate-site.member-portal .client-overview-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+    body.corporate-site.member-portal .gpa-dashboard-content > .gpa-panel { padding: 22px; }
+}
+
+body.corporate-site.member-portal .member-analytics-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+body.corporate-site.member-portal .member-analytics-stat { min-width: 0; padding: 24px; border-top: 3px solid var(--gpa-blue); box-shadow: var(--admin-shadow); }
+body.corporate-site.member-portal .member-analytics-stat:nth-child(even) { border-top-color: var(--gpa-gold); }
+.member-analytics-stat > div { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; color: var(--gpa-muted); font-size: 12px; font-weight: 600; }
+.member-analytics-icon { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 8px; color: var(--gpa-ink); background: var(--gpa-blue-tint); }
+.member-analytics-icon svg { width: 18px; height: 18px; }
+.member-analytics-stat > strong { display: block; margin-block: 20px 12px; color: var(--gpa-ink); font-size: clamp(22px, 2.5vw, 34px); font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.member-analytics-stat > p { color: var(--gpa-muted); font-size: 12px; line-height: 1.75; }
+.member-analytics-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.member-analytics-charts > :only-child { grid-column: 1 / -1; }
+body.corporate-site.member-portal .member-analytics-note { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; padding: 28px; }
+.member-analytics-note h3 { font-size: 21px; }
+.member-analytics-note p { color: var(--gpa-muted); font-size: 14px; line-height: 1.8; }
+.member-analytics-note .gpa-button { margin-top: auto; }
+@media (max-width: 1100px) {
+    body.corporate-site.member-portal .member-analytics-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    body.corporate-site.member-portal .member-analytics-stats,
+    .member-analytics-charts { grid-template-columns: minmax(0, 1fr); }
+}
+
+
+/* A little brand colour around the login form. */
+body.corporate-site.gpa-login-page .gpa-login-card {
+    border-color: #cee4eb;
+    border-top-color: var(--gpa-gold);
+    background: radial-gradient(ellipse at 100% 0, #edf8fc, transparent 50%), #fff;
+}
+body.corporate-site.gpa-login-page .login-portals { border-color: #d3e8ef; background: #f0f8fb; }
+body.corporate-site.gpa-login-page .login-portals a[aria-current="page"] { color: #314150; background: #ffe49a; }
+body.corporate-site.gpa-login-page .auth-field input:focus-visible { outline: 2px solid #16829b; outline-offset: 2px; border-color: #16829b; background: #f6fcfe; }

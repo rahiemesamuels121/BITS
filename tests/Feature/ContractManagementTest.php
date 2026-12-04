@@ -69,7 +69,7 @@ class ContractManagementTest extends TestCase
 
     public function test_only_admins_can_manage_contracts(): void
     {
-        $this->get(route('contracts.index'))->assertRedirect(route('login'));
+        $this->get(route('contracts.index'))->assertRedirect(route('admin.login'));
         $client = $this->account(Role::AGENCY);
         $admin = $this->account(Role::ADMIN);
         $unassigned = User::factory()->create();

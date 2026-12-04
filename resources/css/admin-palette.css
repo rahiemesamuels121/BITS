@@ -1,4 +1,4 @@
-/* BITS brand colors, with darker text shades for readable contrast. */
+/* GPA brand colors, with darker text shades for readable contrast. */
 .admin-body:is(.admin-portal, .client-portal) {
     --admin-ink: #102f34;
     --admin-muted: #536e73;

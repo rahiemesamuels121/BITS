@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Form Management — BITS')
+@section('title', 'Form Management — GPA')
 @section('content')
     <div class="admin-page-heading"><div><p class="admin-eyebrow">BUILD. SHARE. UNDERSTAND.</p><h1>Form Management</h1><p>Turn the questions that matter into information you can use.</p></div><a class="admin-button admin-button-primary" href="{{ route('forms.create') }}">@include('partials.admin.icon', ['name' => 'plus']) Create New Form</a></div>
     <div class="admin-stats fm-stats">

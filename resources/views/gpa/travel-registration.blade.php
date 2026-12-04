@@ -102,8 +102,8 @@
                         <div><dt>Proof</dt><dd data-gpa-summary="receipt"></dd></div>
                     </dl>
                 </div>
-                <p>Office-only fields below are normally completed by GPA staff. Leave them blank unless instructed.</p>
-                @include('partials.gpa-application-fields', ['fields' => $applicationForm['office']])
+                <p>Your application will be reviewed by GPA staff after submission. Office processing information is completed by staff.</p>
+
             </fieldset>
             <p>Your entries are not automatically saved. A submission is complete only when confirmation appears below. A typed name is provided for convenience; confirm signature requirements with the agency.</p>
             <div class="gpa-actions gpa-wizard-actions">

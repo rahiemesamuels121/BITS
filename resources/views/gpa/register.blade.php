@@ -7,7 +7,7 @@
         <div class="gpa-auth-intro">
             @include('partials.gpa-brand')
             <h1>Create Your Account</h1>
-            <p>Register to access training programs, certifications, courses and your personal dashboard.</p>
+            <p>Register to access training programmes, certifications, courses and your personal dashboard.</p>
         </div>
         <div class="gpa-panel gpa-stack gpa-auth-form">
             <a class="gpa-auth-close" href="{{ route('home') }}" aria-label="Close registration">×</a>

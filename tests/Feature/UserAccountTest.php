@@ -13,6 +13,34 @@ class UserAccountTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_user_profile_fields_are_saved_and_reset_tokens_are_hashed_and_hidden(): void
+    {
+        $user = User::factory()->create([
+            'first_name' => 'Jordan',
+            'last_name' => 'Smith',
+            'username' => 'jordan.smith',
+        ]);
+
+        $user->forceFill([
+            'last_login' => '2026-12-02 10:30:00',
+            'verified_status' => true,
+            'forget_password_token' => 'a-random-password-reset-token',
+        ])->save();
+
+        $storedUser = $user->fresh();
+
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'first_name' => 'Jordan',
+            'last_name' => 'Smith',
+            'username' => 'jordan.smith',
+        ]);
+        $this->assertSame('2026-12-02 10:30:00', $storedUser->last_login->format('Y-m-d H:i:s'));
+        $this->assertTrue($storedUser->verified_status);
+        $this->assertTrue(Hash::check('a-random-password-reset-token', $storedUser->forget_password_token));
+        $this->assertArrayNotHasKey('forget_password_token', $storedUser->toArray());
+    }
+
     public function test_the_account_command_creates_a_user_with_a_hashed_password_and_role(): void
     {
         $this->seed(RoleSeeder::class);

@@ -20,8 +20,8 @@
             @csrf
             <h2>Program Registration</h2>
             <p>Please complete all required information.</p>
-            @if (blank(config('gpa.program_registration_endpoint')))
-                <p class="gpa-notice" role="status">Online program registration is currently unavailable.</p>
+            @if ($programId === null)
+                <p class="gpa-notice" role="status">Choose a programme from the catalogue before registering.</p>
             @endif
             @if (session('gpa.status'))
                 <p class="gpa-notice" role="status">{{ session('gpa.status') }}</p>
@@ -41,7 +41,8 @@
                 <label class="gpa-field gpa-span">Phone Number<input type="tel" name="PhoneNumber" value="{{ old('PhoneNumber') }}" autocomplete="tel" required></label>
                 <label class="gpa-field gpa-span">Program<input value="{{ $programName }}" readonly></label>
             </div>
-            <button class="gpa-button gpa-button-gold" type="submit" @disabled(blank(config('gpa.program_registration_endpoint')))>Register Now</button>
+            <button class="gpa-button gpa-button-gold" type="submit" @disabled($programId === null)>Register Now</button>
+            <a class="gpa-text-link" href="{{ route('gpa.programs') }}">Browse programmes</a>
         </form>
     </section>
 @endsection

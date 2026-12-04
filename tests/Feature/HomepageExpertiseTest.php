@@ -4,7 +4,7 @@ use Tests\TestCase;
 
 uses(TestCase::class);
 
-test('the What We Do page renders five collapsed expertise cards and links to its existing contact details', function () {
+test('the What We Do page renders five collapsed expertise cards and links to the contact page', function () {
     $response = $this->get(route('what-we-do'));
 
     $response->assertOk()
@@ -28,8 +28,8 @@ test('the What We Do page renders five collapsed expertise cards and links to it
     expect($xpath->query('//details[@data-expertise-card]')->length)->toBe(5);
     expect($xpath->query('//details[@data-expertise-card and @open]')->length)->toBe(0);
     expect($xpath->query('//details[@data-expertise-card]//li')->length)->toBe(29);
-    expect($xpath->query('//a[@href="#contact"]')->length)->toBe(1);
-    expect($xpath->query('//address[@id="contact"]')->length)->toBe(1);
+    expect($xpath->evaluate('string(//a[contains(normalize-space(.), "Discuss Your Project")]/@href)'))->toBe(route('gpa.contact'));
+    expect($xpath->query('//address[@id="contact"]')->length)->toBe(0);
 });
 
 test('expertise content is escaped when rendered', function () {

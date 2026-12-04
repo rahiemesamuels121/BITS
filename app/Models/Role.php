@@ -17,6 +17,13 @@ class Role extends Model
 
     public const string APPLICANT = 'applicant';
 
+    public const string MEMBER = 'member';
+
+    public static function member(): self
+    {
+        return self::firstOrCreate(['code' => self::MEMBER], ['name' => 'Member']);
+    }
+
     public static function applicant(): self
     {
         return self::firstOrCreate(['code' => self::APPLICANT], ['name' => 'Applicant']);

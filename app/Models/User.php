@@ -9,15 +9,26 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token', 'google_id'])]
+#[Fillable(['name', 'first_name', 'last_name', 'username', 'email', 'password'])]
+#[Hidden(['password', 'remember_token', 'google_id', 'forget_password_token'])]
 class User extends Authenticatable
 {
     protected $attributes = ['is_active' => true];
+
+    public function clientAccount(): HasOne
+    {
+        return $this->hasOne(Client::class);
+    }
+
+    public function isMember(): bool
+    {
+        return (int) $this->role_id === 4 || $this->role?->code === Role::MEMBER;
+    }
 
     public function isAdmin(): bool
     {
@@ -26,7 +37,7 @@ class User extends Authenticatable
 
     public function usesClientDashboard(): bool
     {
-        return ! in_array($this->role?->code, [Role::ADMIN, Role::STAFF], true);
+        return ! $this->isAdmin();
     }
 
     /** @use HasFactory<UserFactory> */
@@ -58,6 +69,9 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'last_login' => 'datetime',
+            'verified_status' => 'boolean',
+            'forget_password_token' => 'hashed',
             'password' => 'hashed',
             'is_active' => 'boolean',
         ];

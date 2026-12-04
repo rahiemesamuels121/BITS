@@ -1,5 +1,5 @@
 @extends('layouts.loan-review')
-@section('title', 'Loan applications | BITS')
+@section('title', 'Loan applications | GPA')
 @section('content')
     @isset($application)
         <a class="fm-text-link" href="{{ route('loans.index') }}">Back to loan applications</a>

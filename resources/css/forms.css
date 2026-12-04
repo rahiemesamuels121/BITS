@@ -1,4 +1,4 @@
-﻿/* BITS form management: shared administration tokens, real stored data. */
+﻿/* GPA form management: shared administration tokens, real stored data. */
 .forms-workspace .admin-profile { margin-left: auto; }
 .clients-table-container { overflow-x: auto; border: 1px solid #dce8e9; border-radius: 8px; background: #fff; }
 .clients-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 16px; color: #416264; }
@@ -175,11 +175,7 @@
 .fm-device-switch button[aria-pressed='true'] { background: #e5f5f6; border-color: #acdbdd; }
 .admin-button:disabled { opacity: .6; cursor: wait; }
 /* Metadata-driven respondent form */
-.fr-public-body { background: #f2f8f8; color: #345254; }
-.fr-public-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px 6%; border-bottom: 1px solid #d7eeef; background: #ffffff; }
-.fr-public-top > span { color: #5f8789; font-size: 15px; }
 .fr-public-main { padding: 40px 20px; }
-.fr-public-footer { text-align: center; padding: 0 20px 35px; color: #5d8789; font-size: 14px; }
 .form-renderer { --fr-accent: var(--bits-teal); --fr-ring: color-mix(in srgb, var(--bits-teal) 35%, var(--bits-white)); width: min(100%, 820px); margin: 0 auto; padding: 35px; border: 1px solid #d3eced; border-top: 5px solid var(--fr-accent); border-radius: 10px; background: #ffffff; }
 .fr-accent-lime { --fr-accent: var(--bits-orange); --fr-ring: color-mix(in srgb, var(--bits-orange) 35%, var(--bits-white)); }
 .fr-accent-blue { --fr-accent: var(--bits-cyan); --fr-ring: color-mix(in srgb, var(--bits-cyan) 35%, var(--bits-white)); }
@@ -260,8 +256,6 @@
     .fb-tool-list { grid-template-columns: 1fr; }
     .fm-device-switch { width: 100%; }
     .fm-device-switch .admin-button { flex: 1; }
-    .fr-public-top { align-items: flex-start; padding: 17px 18px; }
-    .fr-public-top > span { font-size: 13px; text-align: right; }
 }
 
 @media (max-width: 480px) {
@@ -277,6 +271,5 @@
     .fb-field-card-top { align-items: flex-start; }
     .fb-card-actions { flex-wrap: wrap; justify-content: flex-end; }
     .fb-preview-dialog > header { align-items: stretch; flex-direction: column; }
-    .fr-public-top .brand-name { display: none; }
     .fr-footer .fr-submit { width: 100%; }
 }

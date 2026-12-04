@@ -1,7 +1,7 @@
 @extends('layouts.admin')
-@section('title', 'Clients — BITS')
+@section('title', 'Clients — GPA')
 @section('content')
-    <div class="admin-page-heading"><div><p class="admin-eyebrow">CLIENT ACCOUNTS</p><h1>Clients</h1><p>Create accounts and manage client access to BITS.</p></div><a class="admin-button admin-button-primary" href="{{ route('clients.create') }}">Add new client</a></div>
+    <div class="admin-page-heading"><div><p class="admin-eyebrow">CLIENT ACCOUNTS</p><h1>Clients</h1><p>Create accounts and manage client access to GPA.</p></div><a class="admin-button admin-button-primary" href="{{ route('clients.create') }}">Add new client</a></div>
     <form class="fm-filters" method="GET" action="{{ route('clients.index') }}">
         <label>Search clients<input type="search" name="q" value="{{ request('q') }}" maxlength="200" placeholder="Name or email"></label>
         <label>Status<select name="status"><option value="">All accounts</option><option value="active" @selected(request('status') === 'active')>Active</option><option value="inactive" @selected(request('status') === 'inactive')>Inactive</option></select></label>

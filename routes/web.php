@@ -2,12 +2,10 @@
 
 use App\Http\Controllers\Auth\ApplicantRegistrationController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\ClientSessionController;
 use App\Http\Controllers\Auth\GoogleAuthController;
-use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ClientResponseController;
-use App\Http\Controllers\ContractController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\Forms\FormOptionSourceController;
 use App\Http\Controllers\LoanApplicationController;
 use Illuminate\Support\Facades\Route;
 
@@ -21,13 +19,6 @@ Route::post('/loan-application/sign-up', [ApplicantRegistrationController::class
 Route::get('/loan-application', [LoanApplicationController::class, 'create'])->middleware('auth')->name('loans.apply');
 Route::post('/loan-application', [LoanApplicationController::class, 'store'])->middleware(['auth', 'throttle:form-submissions'])->name('loans.store');
 Route::redirect('/forms/public/loan-application', '/loan-application');
-Route::middleware(['auth', 'can:review-loan-applications'])->group(function () {
-    Route::get('/loan-review', [LoanApplicationController::class, 'index'])->name('loans.index');
-    Route::get('/loan-review/{reference}', [LoanApplicationController::class, 'show'])->whereUlid('reference')->name('loans.show');
-    Route::redirect('/dashboard/loan-applications', '/loan-review');
-    Route::get('/dashboard/loan-applications/{reference}', fn (string $reference) => to_route('loans.show', $reference))->whereUlid('reference');
-});
-
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware('auth')
     ->name('dashboard');
@@ -49,6 +40,8 @@ Route::middleware(['guest', 'throttle:login'])->group(function () {
     Route::get('/auth/google', [GoogleAuthController::class, 'redirect'])->name('google.redirect');
     Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])->name('google.callback');
 });
+Route::post('/client/login', [ClientSessionController::class, 'store'])
+    ->middleware(['guest', 'throttle:login'])->name('client.login.store');
 Route::post('/login', [AuthenticatedSessionController::class, 'store'])
     ->middleware(['guest', 'throttle:login'])
     ->name('login.store');
@@ -58,20 +51,4 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
 
 require __DIR__.'/forms.php';
 
-Route::middleware(['auth', 'can:manage-contracts'])->prefix('dashboard')->group(function () {
-    Route::resource('contracts', ContractController::class)->except('show');
-});
-
-Route::middleware(['auth', 'can:manage-clients'])->prefix('dashboard/clients')->name('clients.')->group(function () {
-    Route::get('/', [ClientController::class, 'index'])->name('index');
-    Route::get('/create', [ClientController::class, 'create'])->name('create');
-    Route::post('/', [ClientController::class, 'store'])->name('store');
-    Route::get('/{client}/edit', [ClientController::class, 'edit'])->name('edit');
-    Route::put('/{client}', [ClientController::class, 'update'])->name('update');
-    Route::delete('/{client}', [ClientController::class, 'destroy'])->name('destroy');
-    Route::patch('/{client}/status', [ClientController::class, 'updateStatus'])->name('status');
-});
-
-Route::post('/dashboard/form-option-sources', FormOptionSourceController::class)
-    ->middleware(['auth', 'can:manage-clients'])
-    ->name('forms.option-sources');
+require __DIR__.'/admin.php';

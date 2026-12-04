@@ -2,23 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\Auth\GpaSession;
-use App\Services\GpaApi;
+use App\Models\User;
+use App\Models\WorkTravelApplication;
 use App\Services\GpaApplicationPdf;
 use DateTimeImmutable;
-use Illuminate\Http\Client\Response as ApiResponse;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
+use Throwable;
 
 class GpaWorkAndTravelController extends Controller
 {
-    public function __construct(private GpaApi $gpa, private GpaSession $session) {}
-
     public function create(): View
     {
         return view('gpa.travel-registration', ['applicationForm' => config('gpa-application')]);
@@ -26,69 +27,29 @@ class GpaWorkAndTravelController extends Controller
 
     public function start(): RedirectResponse
     {
-        $response = $this->applicationRequest('hasExistingApplication');
-        if ($response?->unauthorized()) {
-            return $this->loginAgain();
-        }
-
-        return match ($this->gpa->data($response)) {
-            true => to_route('gpa.travel.review'),
-            false => to_route('gpa.travel.create'),
-            default => to_route('gpa.travel.progress'),
-        };
+        return to_route($this->currentApplication() ? 'gpa.travel.review' : 'gpa.travel.create');
     }
 
-    public function progress(): View|RedirectResponse
+    public function progress(): View
     {
-        $response = $this->applicationRequest('getExistingApplication');
-        if ($response?->unauthorized()) {
-            return $this->loginAgain();
-        }
-
-        $application = $this->gpa->data($response);
-        $applicationId = $application['id'] ?? $application['applicationid'] ?? null;
-        $progress = [];
-        $error = null;
-        if ($applicationId && ctype_digit((string) $applicationId)) {
-            $response = $this->gpa->get('WorkAndTravel/applications/'.$applicationId.'/progress', authenticated: true);
-            if ($response?->unauthorized()) {
-                return $this->loginAgain();
-            }
-            $progress = $this->gpa->data($response);
-            if ($progress === null) {
-                $error = $this->gpa->message($response, 'Your application progress could not be loaded.');
-            }
-        } elseif (! $response?->successful() && ! $response?->notFound()) {
-            $error = $this->gpa->message($response, 'Your application progress could not be loaded.');
-        }
-
-        $rows = ($progress['success'] ?? true) === true ? ($progress['data'] ?? $progress) : [];
-        $stages = collect(is_array($rows) && array_is_list($rows) ? array_filter($rows, 'is_array') : [])
-            ->sortBy('displayorder')
-            ->map(function (array $stage): array {
-                $stage['statuscode'] = strtoupper($stage['statuscode'] ?? '');
-                $stage['stagecode'] = strtoupper($stage['stagecode'] ?? '');
-
-                return $stage;
-            })
-            ->values();
+        $record = $this->currentApplication();
+        $stages = collect($record?->stages ?? [])->sortBy('displayorder')->values();
         $completed = $stages->where('statuscode', 'COMPLETED')->count();
         $active = $stages->firstWhere('statuscode', 'IN_PROGRESS');
 
         return view('gpa.travel-progress', [
-            'stages' => $stages,
-            'completed' => $completed,
+            'stages' => $stages, 'completed' => $completed,
             'percentage' => $stages->isEmpty() ? 0 : (int) round(100 * $completed / $stages->count()),
             'currentStage' => $active ?? $stages->first(fn (array $stage): bool => $stage['statuscode'] !== 'COMPLETED'),
             'overallStatus' => $stages->isNotEmpty() && $completed === $stages->count() ? 'Completed' : ($active ? 'In Progress' : 'Not Started'),
-            'error' => $error,
+            'error' => null,
         ]);
     }
 
     public function store(Request $request): JsonResponse|RedirectResponse
     {
         $form = config('gpa-application');
-        $fields = $form['personal'] + $form['university'] + $form['programme'] + $form['office'];
+        $fields = $form['personal'] + $form['university'] + $form['programme'];
         foreach ([1, 2] as $contact) {
             foreach ($form['emergency'] as $key => $definition) {
                 $fields['Emergency'.$contact.$key] = $definition;
@@ -120,7 +81,10 @@ class GpaWorkAndTravelController extends Controller
             'PaymentReference' => ['required', 'string', 'max:100'],
             'SubmittedAt' => ['nullable', 'date_format:Y-m-d'],
             'Notes' => ['nullable', 'string', 'max:1000'],
-            'receipt' => ['required', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120'],
+            'receipt' => ['required', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'],
+            'FirstName' => ['required', 'string', 'max:255'],
+            'LastName' => ['required', 'string', 'max:255'],
+            'Email' => ['required', 'email', 'max:254'],
         ]);
         if (blank($request->input('DepartureDate'))) {
             $rules['ReturnDate'] = ['nullable', 'date_format:Y-m-d'];
@@ -145,6 +109,9 @@ class GpaWorkAndTravelController extends Controller
         $application = array_replace(array_fill_keys(array_keys($fields), null), array_intersect_key($valid, $fields));
         $application['Id'] = 0;
         $application['AllAcknowledgementsApproved'] = true;
+        $application['ApplicantSignature'] = $valid['applicant_signature'];
+        $application['SignatureDate'] = $valid['signature_date'];
+        $application['Initials'] = $valid['initials'];
         foreach (['AcademicYear', 'PreviousJ1Count'] as $integer) {
             $application[$integer] = $application[$integer] === null ? null : (int) $application[$integer];
         }
@@ -159,89 +126,68 @@ class GpaWorkAndTravelController extends Controller
             'Notes' => $valid['Notes'] ?? null,
         ];
 
-        $account = $this->session->current();
-        $lock = Cache::lock('gpa:application:'.config('gpa.application_year').':'.$account['id'], 35);
-        if (! $lock->get()) {
-            return $this->submissionResponse($request, 'An application is already being submitted. Please wait.', 409);
-        }
-
+        $path = null;
         try {
-            $existing = $this->applicationRequest('hasExistingApplication');
-            if ($existing?->unauthorized()) {
-                $this->session->forget();
+            $saved = DB::transaction(function () use ($request, $application, $payment, $valid, &$path): bool {
+                User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
+                if ($this->currentApplication()) {
+                    return false;
+                }
+                $path = $valid['receipt']->store('work-travel/'.$request->user()->id, 'local');
+                if ($path === false) {
+                    throw new \RuntimeException('The receipt could not be stored.');
+                }
+                WorkTravelApplication::create([
+                    'user_id' => $request->user()->id, 'year' => config('gpa.application_year'),
+                    'application' => array_change_key_case($application, CASE_LOWER),
+                    'payment' => $payment, 'receipt_path' => $path,
+                    'stages' => WorkTravelApplication::initialStages(),
+                ]);
 
-                return $this->submissionResponse($request, 'Please log in again before submitting.', 401);
-            }
-            $hasApplication = $this->gpa->data($existing);
-            if ($hasApplication === true) {
+                return true;
+            });
+            if (! $saved) {
                 return $this->submissionResponse($request, 'You already have an application for this season.', 409);
             }
-            if ($hasApplication !== false) {
-                return $this->submissionResponse($request, 'Your application status could not be checked. Please try again.', 503);
+        } catch (UniqueConstraintViolationException) {
+            if ($path) {
+                Storage::disk('local')->delete($path);
             }
 
-            $response = $this->gpa->submitApplication($application, $payment, $valid['receipt']);
-        } finally {
-            $lock->release();
+            return $this->submissionResponse($request, 'You already have an application for this season.', 409);
+        } catch (Throwable $exception) {
+            if ($path) {
+                Storage::disk('local')->delete($path);
+            }
+            throw $exception;
         }
 
-        if ($response === null) {
-            return $this->submissionResponse($request, 'Submission could not be confirmed. Check with the agency before retrying.', 503);
-        }
-        if ($response->unauthorized()) {
-            $this->session->forget();
-
-            return $this->submissionResponse($request, 'Please log in again before submitting.', 401);
-        }
-
-        $body = $this->gpa->body($response);
-        $accepted = $response->successful() && ($response->body() === '' || ($body !== [] && ($body['success'] ?? true) === true));
-
-        return $this->submissionResponse(
-            $request,
-            $this->gpa->message($response, $accepted ? 'Application submitted successfully.' : 'The application could not be submitted.'),
-            $accepted ? 200 : 422,
-        );
+        return $this->submissionResponse($request, 'Application submitted successfully.', 200);
     }
 
-    public function review(): View|RedirectResponse
+    public function review(): View
     {
-        $response = $this->applicationRequest('getExistingApplication');
-        if ($response?->unauthorized()) {
-            return $this->loginAgain();
-        }
-        $application = $this->gpa->data($response);
+        $record = $this->currentApplication();
+        abort_unless($record, 404);
 
-        return view('gpa.travel-review', $this->reviewData(is_array($application) ? $application : []));
+        return view('gpa.travel-review', $this->reviewData($record->application));
     }
 
-    public function download(GpaApplicationPdf $pdf): Response|RedirectResponse
+    public function download(GpaApplicationPdf $pdf): Response
     {
-        $response = $this->applicationRequest('getExistingApplication');
-        if ($response?->unauthorized()) {
-            return $this->loginAgain();
-        }
-        $application = $this->gpa->data($response);
-        abort_unless(is_array($application) && $application !== [], 404);
-        $review = $this->reviewData($application);
-        $content = $pdf->render($review['name'], $review['sections']);
+        $record = $this->currentApplication();
+        abort_unless($record, 404);
+        $review = $this->reviewData($record->application);
 
-        return response($content, 200, [
+        return response($pdf->render($review['name'], $review['sections']), 200, [
             'Content-Type' => 'application/pdf',
             'Content-Disposition' => 'attachment; filename="Work-and-Travel-Application.pdf"',
         ]);
     }
 
-    private function applicationRequest(string $action): ?ApiResponse
+    private function currentApplication(): ?WorkTravelApplication
     {
-        return $this->gpa->get('WorkAndTravel/applications/'.$action, ['year' => config('gpa.application_year')], authenticated: true);
-    }
-
-    private function loginAgain(): RedirectResponse
-    {
-        $this->session->forget();
-
-        return to_route('gpa.account.login');
+        return WorkTravelApplication::query()->where('user_id', Auth::id())->where('year', config('gpa.application_year'))->first();
     }
 
     private function submissionResponse(Request $request, string $message, int $status): JsonResponse|RedirectResponse
@@ -251,7 +197,7 @@ class GpaWorkAndTravelController extends Controller
         }
 
         return $status === 200
-            ? to_route('gpa.travel.create')->with('gpa.submitted', $message)
+            ? to_route('gpa.travel.progress')->with('gpa.submitted', $message)
             : to_route('gpa.travel.create')->withErrors(['application' => $message]);
     }
 

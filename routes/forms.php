@@ -6,9 +6,10 @@ use App\Http\Controllers\Forms\FormController;
 use App\Http\Controllers\Forms\FormPublicationController;
 use App\Http\Controllers\Forms\FormSubmissionController;
 use App\Http\Controllers\Forms\PublicFormController;
+use App\Http\Middleware\RequireAdmin;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth')->prefix('dashboard/forms')->name('forms.')->group(function () {
+Route::middleware(RequireAdmin::class)->prefix('admin/forms')->name('forms.')->group(function () {
     Route::get('/', [FormController::class, 'index'])->name('index');
     Route::get('/create', [FormController::class, 'create'])->name('create');
     Route::post('/', [FormController::class, 'store'])->name('store');

@@ -1,5 +1,5 @@
 @extends('layouts.guest')
-@section('title', 'Sign up to apply for a loan | BITS')
+@section('title', 'Sign up to apply for a loan | GPA')
 @section('description', 'Create an account to start your loan application.')
 @section('content')
     <section class="auth-card" aria-labelledby="signup-title">
@@ -13,9 +13,9 @@
         @endif
 
         @if(config('services.google.client_id') && config('services.google.client_secret'))
-            <a class="button button-secondary auth-submit" href="{{ route('google.redirect', ['from' => 'loan']) }}">Sign up with Google</a>
+            <a class="button button-secondary auth-submit" href="{{ route('google.redirect', ['from' => 'loan']) }}">@include('partials.google-icon') Sign up with Google</a>
         @else
-            <button class="button button-secondary auth-submit" type="button" disabled aria-describedby="google-availability">Sign up with Google</button>
+            <button class="button button-secondary auth-submit" type="button" disabled aria-describedby="google-availability">@include('partials.google-icon') Sign up with Google</button>
             <p id="google-availability" class="auth-help">Google sign-up is currently unavailable. You can sign up with email below.</p>
         @endif
 

@@ -3,7 +3,7 @@
 return [
     [
         'title' => 'Research & Market Intelligence',
-        'description' => 'Transform research and insights into smarter business decisions.',
+        'description' => 'Turn research and market insights into better decisions.',
         'icon' => 'search',
         'capabilities' => [
             'Market research, focus groups and consumer insights.',
@@ -15,7 +15,7 @@ return [
     ],
     [
         'title' => 'Business Strategy & Brand Development',
-        'description' => 'Build stronger brands and create new opportunities for sustainable growth.',
+        'description' => 'Build stronger brands and plan sustainable business growth.',
         'icon' => 'target',
         'capabilities' => [
             'Business development and growth strategies.',
@@ -29,7 +29,7 @@ return [
     ],
     [
         'title' => 'Customer Experience & Operational Excellence',
-        'description' => 'Deliver better customer experiences and build more efficient, high-performing organisations.',
+        'description' => 'Improve customer experience, service delivery and operational performance.',
         'icon' => 'activity',
         'capabilities' => [
             'Customer service performance assessments.',
@@ -43,7 +43,7 @@ return [
     ],
     [
         'title' => 'Technology & Digital Solutions',
-        'description' => 'Harness innovative technology to simplify operations, improve efficiency and support business growth.',
+        'description' => 'Use technology to simplify operations and support business growth.',
         'icon' => 'cpu',
         'capabilities' => [
             'Technology needs assessments.',
@@ -55,7 +55,7 @@ return [
     ],
     [
         'title' => 'Development & Public Engagement',
-        'description' => 'Connect with communities, strengthen stakeholder relationships and inspire meaningful participation.',
+        'description' => 'Strengthen community engagement and stakeholder relationships.',
         'icon' => 'megaphone',
         'capabilities' => [
             'Development programme communications.',

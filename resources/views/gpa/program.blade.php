@@ -14,7 +14,7 @@
         @inject('memberSession', 'App\Services\Auth\GpaSession')
         <section class="gpa-page-hero">
             <div class="gpa-container">
-                <p class="gpa-eyebrow">Our Programs</p>
+                <p class="gpa-eyebrow">Our Programmes</p>
                 <h1>{{ $program['programname'] }}</h1>
             </div>
         </section>

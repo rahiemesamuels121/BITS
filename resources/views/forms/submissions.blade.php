@@ -1,5 +1,5 @@
 @extends('layouts.admin')
-@section('title', 'Form Submissions — BITS')
+@section('title', 'Form Submissions — GPA')
 @section('content')
     @include('forms.partials.nav')
     <div class="admin-page-heading"><div><p class="admin-eyebrow">FROM ANSWERS TO UNDERSTANDING</p><h1>Form Submissions</h1><p>{{ $form->title }} · {{ number_format($total) }} total responses</p></div><a class="admin-button admin-button-primary" href="{{ route('forms.export', array_merge(['form' => $form], request()->only('q','from','to','version'))) }}">@include('partials.admin.icon', ['name' => 'download']) Export CSV</a></div>

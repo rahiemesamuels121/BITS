@@ -8,7 +8,7 @@ use App\Services\EmailService;
 app(EmailService::class)->send(
     to: $client->email,
     subject: 'Your account is ready',
-    body: "Your BITS account has been created.\nYou can now sign in.",
+    body: "Your GPA account has been created.\nYou can now sign in.",
     actionUrl: route('login'),
     actionText: 'Sign in',
 );
@@ -31,7 +31,7 @@ MAIL_USERNAME=your-smtp-username
 MAIL_PASSWORD=your-smtp-password
 MAIL_TIMEOUT=30
 MAIL_FROM_ADDRESS=notifications@your-domain.example
-MAIL_FROM_NAME="BITS"
+MAIL_FROM_NAME="GPA"
 QUEUE_CONNECTION=database
 ```
 

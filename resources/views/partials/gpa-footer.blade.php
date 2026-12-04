@@ -1,4 +1,4 @@
-<footer class="gpa-footer" id="contact">
+<footer class="gpa-footer" id="{{ $footerContactId ?? 'contact' }}">
     <div class="gpa-container">
         <div class="gpa-footer-grid">
             <div>
@@ -10,8 +10,8 @@
                 <ul>
                     <li><a href="{{ route('home') }}">Home</a></li>
                     <li><a href="{{ route('gpa.about') }}">Who We Are</a></li>
-                    <li><a href="{{ route('gpa.programs') }}">Programs</a></li>
-                    <li><a href="{{ route('gpa.services') }}">Our Services</a></li>
+                    <li><a href="{{ route('gpa.programs') }}">Programmes</a></li>
+                    <li><a href="{{ route('what-we-do') }}">What We Do</a></li>
                     <li><a href="{{ route('gpa.contact') }}">Contact Us</a></li>
                 </ul>
             </nav>

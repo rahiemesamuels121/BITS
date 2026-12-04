@@ -21,6 +21,35 @@ class AuthenticationTest extends TestCase
             ->assertSee('Client Login');
     }
 
+    public function test_login_is_standalone_with_a_link_back_to_the_main_site(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSeeText('Back to main site')
+            ->assertSee('href="'.route('home').'"', false)
+            ->assertDontSee('id="site-navigation"', false)
+            ->assertDontSee('class="gpa-footer"', false);
+    }
+
+    public function test_the_login_page_defaults_to_member_with_member_first(): void
+    {
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertViewHas('loginPortal', 'gpa')
+            ->assertSeeInOrder(['GPA Member', 'Client Login'])
+            ->assertSee('action="'.route('gpa.account.authenticate').'"', false)
+            ->assertSee('name="username"', false);
+    }
+
+    public function test_client_login_can_be_selected_explicitly(): void
+    {
+        $this->get(route('login', ['portal' => 'client']))
+            ->assertOk()
+            ->assertViewHas('loginPortal', 'client')
+            ->assertSee('action="'.route('client.login.store').'"', false)
+            ->assertSee('name="email"', false);
+    }
+
     public function test_existing_users_can_sign_in_and_open_the_dashboard(): void
     {
         $user = User::factory()->create([

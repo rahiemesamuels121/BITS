@@ -1,1 +1,1 @@
-<img class="brand-mark" src="{{ asset('images/bits-logo.svg') }}" alt="" aria-hidden="true" width="36" height="36">
+<img class="brand-mark" src="{{ asset('images/gpa-logo.png') }}" alt="" aria-hidden="true" width="36" height="36">

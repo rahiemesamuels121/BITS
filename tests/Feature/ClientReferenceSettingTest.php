@@ -30,7 +30,7 @@ class ClientReferenceSettingTest extends TestCase
 
     public function test_reference_setting_uses_stable_key_and_is_snapshotted_with_anonymous_response_settings(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = app(FormService::class)->create($owner, 'Work application');
         $this->actingAs($owner)->putJson(route('forms.update', $form), $this->payload($form))->assertOk();
         $this->assertSame('selected_client', $form->fresh()->draft_settings['client_reference_field']);
@@ -48,7 +48,7 @@ class ClientReferenceSettingTest extends TestCase
 
     public function test_reference_can_be_disabled_without_changing_historical_versions(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = app(FormService::class)->create($owner, 'Optional reference');
         $this->actingAs($owner)->putJson(route('forms.update', $form), $this->payload($form))->assertOk();
         $this->postJson(route('forms.publish', $form), ['revision' => $form->fresh()->revision])->assertOk();
@@ -61,7 +61,7 @@ class ClientReferenceSettingTest extends TestCase
 
     public function test_missing_wrong_type_and_malformed_reference_questions_are_rejected(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = app(FormService::class)->create($owner, 'Invalid reference');
         $this->actingAs($owner);
         foreach ([['missing_key', []], ['selected_client', ['type' => 'text', 'options' => []]], ['selected_client.path', []]] as [$key, $field]) {
@@ -84,7 +84,7 @@ class ClientReferenceSettingTest extends TestCase
 
     public function test_publish_revalidates_the_reference_against_stored_fields(): void
     {
-        $owner = User::factory()->create();
+        $owner = User::factory()->admin()->create();
         $form = app(FormService::class)->create($owner, 'Stored reference');
         $this->actingAs($owner)->putJson(route('forms.update', $form), $this->payload($form))->assertOk();
         $form->fields()->delete();

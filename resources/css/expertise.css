@@ -22,26 +22,6 @@
     line-height: 1.2;
 }
 
-#what-we-do .expertise-tagline {
-    margin: 20px 0;
-    color: var(--accent);
-    font-size: clamp(16px, 1.5vw, 19px);
-    font-weight: 600;
-    line-height: 1.6;
-}
-
-#what-we-do .expertise-introduction {
-    max-width: 720px;
-    margin-inline: auto;
-    color: var(--muted);
-    font-size: 16px;
-    line-height: 1.8;
-}
-
-#what-we-do .expertise-introduction p {
-    margin: 0 0 12px;
-}
-
 #what-we-do .expertise-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -253,49 +233,6 @@
 #what-we-do .expertise-capabilities li:last-child {
     border-bottom: 0;
     padding-bottom: 0;
-}
-
-#what-we-do .expertise-bullet {
-    width: 14px;
-    height: 23px;
-}
-
-#what-we-do .expertise-cta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 24px 36px;
-    margin-top: 44px;
-    padding: 34px;
-    border: 1px solid var(--accent);
-    border-radius: 16px;
-    background: var(--accent);
-    color: var(--bits-white);
-}
-
-#what-we-do .expertise-cta > div {
-    flex: 1 1 480px;
-}
-
-#what-we-do .expertise-cta h3 {
-    margin: 0 0 10px;
-    font-size: clamp(21px, 2vw, 26px);
-    font-weight: 500;
-    letter-spacing: -.5px;
-    line-height: 1.4;
-}
-
-#what-we-do .expertise-cta p {
-    max-width: 660px;
-    margin: 0;
-    color: var(--bits-white);
-    font-size: 15px;
-    line-height: 1.8;
-}
-
-#what-we-do .expertise-cta .button:focus-visible {
-    outline-color: var(--bits-white);
 }
 
 #contact {

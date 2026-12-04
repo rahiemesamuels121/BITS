@@ -1,14 +1,14 @@
 <footer class="site-footer">
     <div class="footer-identity">
-    <a class="brand" href="{{ route('what-we-do') }}" aria-label="BITS home">
+    <a class="brand" href="{{ route('what-we-do') }}" aria-label="GPA home">
         @include('partials.brand-mark')
-        <span class="brand-name">BITS<span class="brand-dot">.</span></span>
+        <span class="brand-name">GPA<span class="brand-dot">.</span></span>
     </a>
     <p class="footer-company-name">Business Innovation &amp;<br>Technology Solutions</p>
-    <div class="footer-socials" role="group" aria-label="BITS social media">
+    <div class="footer-socials" role="group" aria-label="GPA social media">
         @foreach (['instagram' => 'Instagram', 'youtube' => 'YouTube'] as $network => $label)
             @if (config('company.'.$network.'_url'))
-                <a class="footer-social-icon" href="{{ config('company.'.$network.'_url') }}" target="_blank" rel="noopener noreferrer" aria-label="BITS on {{ $label }} (opens in a new tab)">
+                <a class="footer-social-icon" href="{{ config('company.'.$network.'_url') }}" target="_blank" rel="noopener noreferrer" aria-label="GPA on {{ $label }} (opens in a new tab)">
                     @include('partials.social-icon', ['name' => $network])
                 </a>
             @else
@@ -19,7 +19,7 @@
         @endforeach
     </div>
     </div>
-    <address class="footer-contact" id="contact" tabindex="-1" aria-label="BITS contact details">
+    <address class="footer-contact" id="contact" tabindex="-1" aria-label="GPA contact details">
         <div>
             <span class="footer-contact-label">Phone</span>
             @if(config('company.phone'))
@@ -43,7 +43,7 @@
         </div>
     </address>
     <div class="footer-bottom">
-    <small>&copy; {{ date('Y') }} BITS Limited. All rights reserved.</small>
+    <small>&copy; {{ date('Y') }} GPA Limited. All rights reserved.</small>
     <a class="back-to-top" href="#main-content">Back to top <span aria-hidden="true">↑</span></a>
     </div>
 </footer>

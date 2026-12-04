@@ -18,7 +18,7 @@ class EmailService
         string $subject,
         string $body,
         ?string $actionUrl = null,
-        string $actionText = 'Open BITS',
+        string $actionText = 'Open GPA',
     ): void {
         $recipients = array_map(
             fn ($recipient) => is_string($recipient) ? trim($recipient) : $recipient,

@@ -23,7 +23,7 @@ class AutomatedEmail extends Mailable implements ShouldQueue
         public string $subjectLine,
         public string $bodyText,
         public ?string $actionUrl = null,
-        public string $actionText = 'Open BITS',
+        public string $actionText = 'Open GPA',
     ) {
         $this->afterCommit();
     }
