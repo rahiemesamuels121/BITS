@@ -37,7 +37,7 @@ test('client login rejects a users-table password even when the same email exist
 });
 
 test('member login uses only the users password when the email also belongs to a client', function () {
-    $role = Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
+    $role = Role::member();
     $user = User::factory()->for($role)->create(['password' => 'user-password-123']);
     Client::factory()->for(User::factory())->create(['email' => $user->email, 'password' => 'client-password-123']);
     Http::preventStrayRequests();

@@ -38,10 +38,11 @@
                     <article class="gpa-panel gpa-stack" aria-labelledby="service-title-{{ $service->id }}">
                         <span class="gpa-card-icon" aria-hidden="true">@include('partials.admin.icon', ['name' => 'education'])</span>
                         <p class="gpa-eyebrow">{{ $service->category_name }}</p>
-                        <h3 id="service-title-{{ $service->id }}">{{ $service->name }}</h3>
+                        <h3 id="service-title-{{ $service->id }}"><a href="{{ route('gpa.service', $service->id) }}">{{ $service->name }}</a></h3>
                         @if ($service->description)
                             <p>{{ $service->description }}</p>
                         @endif
+                        <a class="gpa-button gpa-button-gold" href="{{ route('gpa.service-registration.create', $service->id) }}">Sign up for this service →</a>
                     </article>
                 @endforeach
             </div>

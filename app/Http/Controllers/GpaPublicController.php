@@ -5,11 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Article;
 use App\Models\Program;
 use App\Models\ProgramRegistration;
+use App\Models\Service;
 use App\Models\Testimonial;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class GpaPublicController extends Controller
@@ -20,6 +22,7 @@ class GpaPublicController extends Controller
             'articles' => Article::query()->whereNotNull('published_at')->where('published_at', '<=', now())
                 ->orderByDesc('published_at')->orderByDesc('id')->limit(12)->get()->map(fn (Article $article): array => [
                     'title' => $article->title, 'shortdescription' => $article->short_description,
+                    'imageurl' => $article->imageUrl(), 'imagealt' => $article->image_alt ?: $article->title,
                     'hyperlink' => $article->hyperlink, 'createddate' => $article->published_at->toDateString(),
                 ])->all(),
             'testimonials' => Testimonial::query()->where('is_published', true)->latest('id')->limit(12)->get()
@@ -67,24 +70,43 @@ class GpaPublicController extends Controller
         ]);
     }
 
-    public function program(string $program): Response|View
+    public function service(Service $service): View
+    {
+        return view('gpa.service', ['service' => $service]);
+    }
+
+    public function program(Request $request, string $program): Response|View
     {
         $details = $this->programDetails($program);
         if ($details === null) {
             return response()->view('gpa.program', ['program' => null], 404);
         }
 
-        return view('gpa.program', ['program' => $details, 'programId' => $program]);
+        return view('gpa.program', [
+            'program' => $details, 'programId' => $program,
+            'registration' => $request->user()?->isMember()
+                ? ProgramRegistration::query()->where('user_id', $request->user()->id)->where('program_id', $program)->first()
+                : null,
+        ]);
     }
 
     public function registration(Request $request): View
     {
-        return view('gpa.program-registration', $this->registrationProgram($request));
+        $program = $this->registrationProgram($request);
+
+        return view('gpa.program-registration', $program + [
+            'registration' => ProgramRegistration::query()->where('user_id', $request->user()->id)->where('program_id', $program['programId'])->first(),
+        ]);
     }
 
     public function enroll(Request $request): RedirectResponse
     {
-        $program = $this->registrationProgram($request);
+        $selection = $request->validate(['program_id' => ['required', 'integer', 'exists:programs,id']]);
+        $record = Program::query()->findOrFail($selection['program_id']);
+        $queryId = $request->query('program');
+        if ($queryId !== null && (! is_string($queryId) || $queryId !== (string) $record->id)) {
+            throw ValidationException::withMessages(['program_id' => 'The selected programme does not match this application.']);
+        }
         $details = $request->validate([
             'FirstName' => ['required', 'string', 'max:255'],
             'LastName' => ['required', 'string', 'max:255'],
@@ -93,29 +115,30 @@ class GpaPublicController extends Controller
             'PhoneNumber' => ['required', 'string', 'max:60'],
         ]);
 
-        abort_unless($program['programId'] !== null, 422, 'Choose a programme before registering.');
-        ProgramRegistration::firstOrCreate([
+        $registration = ProgramRegistration::firstOrCreate([
             'user_id' => $request->user()->id,
-            'program_id' => (int) $program['programId'],
+            'program_id' => $record->id,
         ], ['details' => $details]);
 
-        return to_route('gpa.program-registration.create', ['program' => $program['programId']])
-            ->with('gpa.status', 'Your programme registration has been saved.');
+        return to_route('gpa.program-registration.create', ['program' => $record->id])
+            ->with('gpa.status', $registration->wasRecentlyCreated
+                ? 'Your programme registration has been saved.'
+                : 'You have already applied for this programme. Each member can apply only once.');
     }
 
-    /** @return array{programName: string, programId: string|null} */
+    /** @return array{programName: string, programId: string|null, programDate: string|null, programDuration: string} */
     private function registrationProgram(Request $request): array
     {
         $program = $request->query('program');
         if ($program === null) {
-            return ['programName' => 'Choose a programme', 'programId' => null];
+            return ['programName' => 'Choose a programme', 'programId' => null, 'programDate' => null, 'programDuration' => 'To be confirmed'];
         }
 
         abort_unless(is_string($program) && ctype_digit($program), 404);
         $details = $this->programDetails($program);
         abort_if($details === null, 404);
 
-        return ['programName' => $details['programname'], 'programId' => $program];
+        return ['programName' => $details['programname'], 'programId' => $program, 'programDate' => $details['programdate'], 'programDuration' => $details['durationlabel']];
     }
 
     private function programDetails(string $program): ?array
@@ -125,6 +148,7 @@ class GpaPublicController extends Controller
         return $record ? [
             'programid' => $record->id, 'programname' => $record->name,
             'programdescription' => $record->description, 'programdate' => $record->starts_at?->toIso8601String(),
+            'durationlabel' => $record->durationLabel(),
         ] : null;
     }
 }

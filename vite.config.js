@@ -10,13 +10,17 @@ export default defineConfig({
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {
-                    weights: [400, 500, 600],
+                    weights: [400, 500, 600, 700],
+                }),
+                bunny('Manrope', {
+                    weights: [700],
                 }),
             ],
         }),
         tailwindcss(),
     ],
     server: {
+        host: '127.0.0.1',
         origin: 'http://127.0.0.1:5173',
         cors: {
             origin: ['http://localhost:8000', 'http://127.0.0.1:8000'],

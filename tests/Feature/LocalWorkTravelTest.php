@@ -25,22 +25,24 @@ test('travel applications and private receipts are stored locally with encrypted
     Storage::fake('local');
     Http::preventStrayRequests();
     $member = User::factory()->for(Role::member())->create();
+    WorkTravelApplication::factory()->draft()->for($member, 'user')->create();
 
     $this->actingAs($member)->postJson(route('gpa.travel.store'), localTravelSubmission())->assertOk();
 
     $record = WorkTravelApplication::sole();
     expect($record->user_id)->toBe($member->id);
-    expect($record->application['passportnumber'])->toBe('PRIVATE123');
-    expect($record->application)->not->toHaveKey('receivedby');
-    expect(DB::table('work_travel_applications')->value('application'))->not->toContain('PRIVATE123');
+    expect($record->applicationData()['passportnumber'])->toBe('PRIVATE123');
+    expect($record->applicationData())->not->toHaveKey('receivedby');
+    expect(DB::table('work_travel_programme_details')->value('passport_number'))->not->toContain('PRIVATE123');
     expect($record->toArray())->not->toHaveKeys(['application', 'payment', 'receipt_path']);
-    Storage::disk('local')->assertExists($record->receipt_path);
+    Storage::disk('local')->assertExists($record->receiptPath());
     Http::assertNothingSent();
 });
 
 test('duplicate travel submissions are rejected without storing another receipt', function () {
     Storage::fake('local');
     $member = User::factory()->for(Role::member())->create();
+    WorkTravelApplication::factory()->draft()->for($member, 'user')->create();
     $this->actingAs($member)->postJson(route('gpa.travel.store'), localTravelSubmission())->assertOk();
 
     $this->postJson(route('gpa.travel.store'), localTravelSubmission())->assertConflict();
@@ -56,7 +58,7 @@ test('members can review download and track only their own travel application', 
 
     $this->actingAs($member)->get(route('gpa.travel.review'))->assertOk()->assertSeeText('Jordan')->assertDontSeeText('Private Other Person');
     $this->get(route('gpa.travel.download'))->assertOk()->assertHeader('Content-Type', 'application/pdf');
-    $this->get(route('gpa.travel.progress'))->assertOk()->assertSeeText('1 of 6')->assertSeeText('17%');
+    $this->get(route('gpa.travel.progress'))->assertOk()->assertSeeText('Pending review')->assertSeeText('0 of 8 steps completed');
     $this->get(route('admin.travel.receipt', $other))->assertForbidden();
 });
 
@@ -72,6 +74,7 @@ test('members without an application cannot retrieve another members application
 test('invalid travel acknowledgements and receipts do not create records or files', function () {
     Storage::fake('local');
     $member = User::factory()->for(Role::member())->create();
+    WorkTravelApplication::factory()->draft()->for($member, 'user')->create();
     $payload = localTravelSubmission();
     $payload['initials'] = ['JS'];
     $payload['receipt'] = UploadedFile::fake()->create('receipt.exe', 20, 'application/octet-stream');
@@ -80,7 +83,8 @@ test('invalid travel acknowledgements and receipts do not create records or file
 
     $this->actingAs($member)->postJson(route('gpa.travel.store'), $payload)->assertUnprocessable()->assertJsonValidationErrors(['initials', 'receipt', 'ReturnDate']);
 
-    $this->assertDatabaseCount('work_travel_applications', 0);
+    $this->assertDatabaseCount('work_travel_applications', 1);
+    $this->assertDatabaseCount('work_travel_reviews', 0);
     expect(Storage::disk('local')->allFiles())->toBeEmpty();
 });
 
@@ -88,11 +92,12 @@ test('only admins can update application stages and retrieve payment receipts', 
     Storage::fake('local');
     $member = User::factory()->for(Role::member())->create();
     $record = WorkTravelApplication::factory()->for($member, 'user')->create();
-    Storage::disk('local')->put($record->receipt_path, 'receipt-content');
+    Storage::disk('local')->put($record->receiptPath(), 'receipt-content');
     $this->actingAs($member)->patch(route('admin.travel.update', $record), ['stage' => 'VISA_PROCESSING', 'status' => 'COMPLETED'])->assertForbidden();
     $admin = User::factory()->admin()->create();
 
-    $this->actingAs($admin)->patch(route('admin.travel.update', $record), ['stage' => 'VISA_PROCESSING', 'status' => 'IN_PROGRESS', 'notes' => 'Interview scheduled.'])->assertRedirect();
+    $this->actingAs($admin)->post(route('admin.travel.confirm', $record))->assertRedirect();
+    $this->patch(route('admin.travel.update', $record), ['stage' => 'VISA_PROCESSING', 'status' => 'IN_PROGRESS', 'notes' => 'Interview scheduled.'])->assertRedirect();
 
     expect(collect($record->fresh()->stages)->firstWhere('stagecode', 'VISA_PROCESSING')['statuscode'])->toBe('IN_PROGRESS');
     $this->get(route('admin.travel.receipt', $record))->assertOk()->assertDownload('payment-receipt.png');

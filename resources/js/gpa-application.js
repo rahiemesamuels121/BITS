@@ -82,10 +82,10 @@ if (form) {
 
     function showReceipt() {
         const file = receipt.files[0];
-        const accepted = ['image/jpeg', 'image/png', 'image/webp'];
+        const accepted = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
         let error = '';
         if (file && !accepted.includes(file.type)) {
-            error = 'Upload a JPG, PNG or WEBP image.';
+            error = 'Upload a JPG, PNG, WEBP image or PDF document.';
         } else if (file && (file.size === 0 || file.size > 5 * 1024 * 1024)) {
             error = 'The receipt must be between 1 byte and 5 MB.';
         }

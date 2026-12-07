@@ -28,9 +28,10 @@ class ApplicantRegistrationController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge(['email' => Str::lower(trim((string) $request->input('email')))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:254'],
+            'email' => ['required', 'string', 'email', 'max:254', 'unique:users,email'],
             'password' => ['required', 'string', 'confirmed', Password::min(12), 'max:72', 'regex:/\A[^\x00]{1,72}\z/'],
         ], [
             'password.regex' => 'Use a password of up to 72 bytes without null characters.',
@@ -40,7 +41,7 @@ class ApplicantRegistrationController extends Controller
             'email' => Str::lower($data['email']),
             'password' => $data['password'],
         ]);
-        $user->role()->associate(Role::applicant());
+        $user->role()->associate(Role::signupMember());
         try {
             $user->save();
         } catch (UniqueConstraintViolationException) {

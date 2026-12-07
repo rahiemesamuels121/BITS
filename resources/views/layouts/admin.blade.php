@@ -12,9 +12,9 @@
         <title>@yield('title', 'Systems Admin — GPA')</title>
         @fonts('instrument-sans')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="icon" type="image/png" href="{{ asset('images/gpa-favicon.png') }}">
+    @include('partials.favicon')
     </head>
-    <body data-private-page class="corporate-site admin-body forms-workspace {{ $clientWorkspace ? 'client-portal' : 'admin-portal' }} {{ $memberWorkspace ? 'gpa-site member-portal' : '' }}">
+    <body data-private-page class="corporate-site admin-body forms-workspace {{ $clientWorkspace ? 'client-portal' : 'admin-portal' }} {{ $memberWorkspace ? 'gpa-site member-portal' : '' }} {{ $memberWorkspace && request()->routeIs('gpa.account.programs', 'gpa.account.services', 'gpa.account.profile*', 'gpa.account.work-travel', 'gpa.account.travel-application', 'gpa.travel.*') ? 'gpa-patterned-page' : '' }}">
         <a class="skip-link" href="#admin-main">Skip to dashboard</a>
         <div class="admin-layout">
             <aside class="admin-sidebar" id="admin-sidebar" aria-label="Dashboard navigation">
@@ -39,7 +39,7 @@
                         @include('partials.admin.icon', ['name' => 'ticket'])<span>Form Manager</span>
                     </a>
                     <a href="{{ route('admin.travel.index') }}" @if(request()->routeIs('admin.travel.*')) class="is-active" aria-current="page" @endif>@include('partials.admin.icon', ['name' => 'airplane'])<span>Work &amp; Travel</span></a>
-                    @foreach (['programmes' => 'Programmes', 'articles' => 'News', 'testimonials' => 'Testimonials'] as $contentType => $contentLabel)
+                    @foreach (['programmes' => 'Programmes', 'services' => 'Services', 'articles' => 'News', 'testimonials' => 'Testimonials'] as $contentType => $contentLabel)
                         <a href="{{ route('admin.content.index', $contentType) }}" @if(request()->routeIs('admin.content.*') && request()->route('type') === $contentType) class="is-active" aria-current="page" @endif>@include('partials.admin.icon', ['name' => 'education'])<span>{{ $contentLabel }}</span></a>
                     @endforeach
                     @can('manage-clients')
@@ -73,19 +73,19 @@
             <div class="admin-main-shell">
                 <header class="admin-topbar">
                     <button class="admin-icon-button admin-mobile-toggle" type="button" aria-label="Toggle dashboard navigation" aria-expanded="false" aria-controls="admin-sidebar" data-admin-menu data-admin-js>@include('partials.admin.icon', ['name' => 'menu'])</button>
-                    <div class="admin-breadcrumb">{{ $memberWorkspace ? 'Member account' : ($clientWorkspace ? 'My account' : 'Workspace') }} <span>/</span> <strong data-admin-breadcrumb>{{ $memberWorkspace ? (request()->routeIs('gpa.account.programs') ? 'Programmes' : 'Dashboard') : (request()->routeIs('clients.responses.*') ? (request()->routeIs('clients.responses.index') ? 'My responses' : 'Response details') : (request()->routeIs('clients.account') ? 'Account details' : (request()->routeIs('clients.contracts', 'contracts.*') ? 'Contracts' : (request()->routeIs('clients.*') ? 'Clients' : (request()->routeIs('forms.*') ? 'Form Management' : ($clientWorkspace ? 'My dashboard' : 'Overview')))))) }}</strong></div>
+                    <div class="admin-breadcrumb">{{ $memberWorkspace ? 'Member account' : ($clientWorkspace ? 'My account' : 'Workspace') }} <span>/</span> <strong data-admin-breadcrumb>{{ $memberWorkspace ? (request()->routeIs('gpa.account.programs') ? 'Programmes' : (request()->routeIs('gpa.account.services', 'gpa.service-registration.*') ? 'Services' : 'Dashboard')) : (request()->routeIs('clients.responses.*') ? (request()->routeIs('clients.responses.index') ? 'My responses' : 'Response details') : (request()->routeIs('clients.account') ? 'Account details' : (request()->routeIs('clients.contracts', 'contracts.*') ? 'Contracts' : (request()->routeIs('clients.*') ? 'Clients' : (request()->routeIs('forms.*') ? 'Form Management' : ($clientWorkspace ? 'My dashboard' : 'Overview')))))) }}</strong></div>
                     <div class="admin-profile"><span>{{ mb_strtoupper(mb_substr($workspaceName, 0, 2)) }}</span><div><strong>{{ $workspaceName }}</strong><small>{{ $memberWorkspace ? 'GPA Member' : (auth()->user()->role?->name ?? 'Account') }}</small></div></div>
                 </header>
                 <main class="admin-main" id="admin-main">
                     @if (session('status'))
                         <div class="admin-login-status" role="status">{{ session('status') }}</div>
                     @endif
-                    @if ($errors->any())
+                    @if ($errors->any() && ! request()->routeIs('gpa.travel.documents'))
                         <div class="fm-errors" role="alert"><strong>Please check the following:</strong><ul>@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>
                     @endif
                     @yield('content')
                 </main>
-                <footer class="admin-page-footer"><span>{{ $memberWorkspace ? 'GPA Member Portal' : ($clientWorkspace ? 'GPA Client Portal' : 'GPA Systems Admin') }}</span><span>{{ $memberWorkspace ? 'Dashboard · Programmes · Opportunities' : ($clientWorkspace ? 'Account details · My contracts' : (request()->routeIs('contracts.*') ? 'Contract Management · Private workspace' : (request()->routeIs('clients.*') ? 'Client Management · Private workspace' : (request()->routeIs('forms.*') ? 'Form Management · Private workspace' : 'Workspace overview · Live data')))) }}</span></footer>
+                <footer class="admin-page-footer"><span>{{ $memberWorkspace ? 'GPA Member Portal' : ($clientWorkspace ? 'GPA Client Portal' : 'GPA Systems Admin') }}</span><span>{{ $memberWorkspace ? 'Dashboard · Programmes · Services' : ($clientWorkspace ? 'Account details · My contracts' : (request()->routeIs('contracts.*') ? 'Contract Management · Private workspace' : (request()->routeIs('clients.*') ? 'Client Management · Private workspace' : (request()->routeIs('forms.*') ? 'Form Management · Private workspace' : 'Workspace overview · Live data')))) }}</span></footer>
             </div>
         </div>
         @stack('dialogs')

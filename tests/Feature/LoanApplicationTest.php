@@ -16,6 +16,8 @@ test('applying prompts guests to log in and email signup takes them to the five 
     $this->get(route('login', ['from' => 'loan']))->assertOk()->assertViewIs('auth.login')->assertSee(route('login.store'))->assertSee(route('loans.signup'));
     $this->postJson(route('loans.store'))->assertUnauthorized();
     $this->get(route('loans.signup'))->assertOk()->assertSeeText('Sign up with Google')->assertSeeText('Sign up with email')->assertSee(route('login', ['from' => 'loan']));
+    $this->seed(RoleSeeder::class);
+    Role::member();
     $this->post(route('loans.register'), [
         'name' => 'Alex Example', 'email' => 'Alex@example.org',
         'password' => 'an-example-password', 'password_confirmation' => 'an-example-password',
@@ -23,12 +25,14 @@ test('applying prompts guests to log in and email signup takes them to the five 
     $user = User::sole();
     $this->assertAuthenticatedAs($user);
     expect($user->email)->toBe('alex@example.org');
+    expect($user->role_id)->toBe(4);
     $this->get(route('forms.create'))->assertForbidden();
     $this->get(route('loans.signup'))->assertRedirect(route('loans.apply'));
     $this->get(route('loans.apply'))->assertOk()->assertSeeTextInOrder(['General information', 'School information', 'Two references', 'Guarantor', 'Loan type']);
 });
 
 test('an existing applicant can sign in from signup and return to their application', function () {
+    $this->seed(RoleSeeder::class);
     $user = User::factory()->create(['password' => 'an-example-password']);
     $this->get(route('loans.signup'));
     $this->from(route('loans.signup'))->post(route('loans.register'), [

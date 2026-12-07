@@ -12,7 +12,7 @@ class GpaSession
         $user = Auth::user();
 
         return $user?->is_active && $user->isMember()
-            ? ['id' => (int) $user->id, 'name' => $user->name, 'role' => '4']
+            ? ['id' => (int) $user->id, 'name' => $user->name, 'role' => (string) $user->role_id]
             : null;
     }
 }

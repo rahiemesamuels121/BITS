@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Models\CodeWorkAndTravelApplicationStatus;
 use App\Models\Program;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\WorkAndTravelProgram;
+use App\Models\WorkTravelApplication;
 use App\Services\Auth\GpaSession;
 use App\Services\Auth\SessionService;
 use App\Services\Auth\UserLoginService;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,7 +26,7 @@ class GpaAccountController extends Controller
 
     public function login(): RedirectResponse|View
     {
-        return $this->session->current() ? to_route('gpa.account.dashboard') : to_route('login', ['portal' => 'gpa']);
+        return $this->session->current() ? to_route('gpa.account.dashboard') : view('auth.login', ['loginPortal' => 'gpa']);
     }
 
     public function authenticate(Request $request, UserLoginService $login): RedirectResponse
@@ -66,7 +70,7 @@ class GpaAccountController extends Controller
                 'telephone' => $details['telephone'] ?? null, 'address' => $details['address'] ?? null,
                 'is_active' => true,
             ]);
-            $user->role()->associate(Role::member());
+            $user->role()->associate(Role::signupMember());
             $user->save();
         });
 
@@ -90,6 +94,35 @@ class GpaAccountController extends Controller
         return $this->programPage('gpa.member-programs');
     }
 
+    public function profile(Request $request): View
+    {
+        return view('gpa.profile', ['account' => $request->user(), 'editing' => $request->boolean('edit')]);
+    }
+
+    public function workTravel(): View
+    {
+        return view('gpa.member-work-travel', $this->workTravelData());
+    }
+
+    public function updateProfile(Request $request): RedirectResponse
+    {
+        $details = $request->validate([
+            'telephone' => ['required', 'string', 'max:60'],
+            'address' => ['required', 'string', 'max:1000'],
+        ]);
+        $request->user()->forceFill($details)->save();
+        if ($request->session()->pull('member.profile_travel')) {
+            return to_route('gpa.travel.information')->with('status', 'Your contact details are saved. You can now register for Work & Travel.');
+        }
+        $program = $request->session()->pull('member.profile_program_id');
+        if (is_string($program) && ctype_digit($program) && Program::query()->whereKey($program)->exists()) {
+            return to_route('gpa.program-registration.create', ['program' => $program])
+                ->with('gpa.status', 'Your contact details are saved. You can now apply for this programme.');
+        }
+
+        return to_route('gpa.account.profile')->with('status', 'Your profile has been updated.');
+    }
+
     private function programPage(string $view): View
     {
         $registered = Program::query()->whereHas('registrations', fn ($query) => $query->where('user_id', Auth::id()))
@@ -99,7 +132,7 @@ class GpaAccountController extends Controller
             'programdate' => $program->starts_at?->toIso8601String(),
         ];
 
-        return view($view, [
+        return view($view, $this->workTravelData() + [
             'programs' => $registered->filter(fn (Program $program): bool => $program->starts_at !== null && $program->starts_at->gte(today()))->map($toRow)->values(),
             'previousPrograms' => $registered->filter(fn (Program $program): bool => $program->starts_at !== null && $program->starts_at->lt(today()))->sortByDesc('starts_at')->map($toRow)->values(),
             'undatedPrograms' => $registered->whereNull('starts_at')->map($toRow)->values(),
@@ -110,5 +143,19 @@ class GpaAccountController extends Controller
                 ->orderBy('programs.name')->orderBy('programs.id')
                 ->get(['programs.id', 'programs.name', 'programs.description', 'code_program_type.name as category_name']),
         ]);
+    }
+
+    /** @return array{workTravelStatuses: Collection<int, CodeWorkAndTravelApplicationStatus>, workTravelProgram: WorkAndTravelProgram|null, workTravelApplications: Collection<int, WorkTravelApplication>, workTravelApplication: WorkTravelApplication|null} */
+    private function workTravelData(): array
+    {
+        $applications = WorkTravelApplication::query()->with(['status', 'workAndTravelProgram'])
+            ->where('user_id', Auth::id())->orderByDesc('year')->latest('id')->get();
+
+        return [
+            'workTravelStatuses' => CodeWorkAndTravelApplicationStatus::workflow(),
+            'workTravelProgram' => WorkAndTravelProgram::query()->where('year', config('gpa.application_year'))->first(),
+            'workTravelApplications' => $applications,
+            'workTravelApplication' => $applications->firstWhere('year', config('gpa.application_year')),
+        ];
     }
 }

@@ -9,7 +9,7 @@
         <title>{{ ($loginPortal ?? '') === 'admin' ? 'Admin Login' : 'Login' }} | GPA Caribbean</title>
         @fonts('instrument-sans')
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-        <link rel="icon" type="image/png" href="{{ asset('images/gpa-favicon.png') }}">
+        @include('partials.favicon')
     </head>
     <body class="corporate-site gpa-site gpa-login-page">
         @php($isAdminLogin = ($loginPortal ?? '') === 'admin')

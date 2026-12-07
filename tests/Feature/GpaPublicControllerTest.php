@@ -42,8 +42,7 @@ test('the about and contact routes render the migrated organisation information'
 
     $this->get(route('gpa.contact'))->assertOk()
         ->assertSeeText('+1 (876) 831-5800')
-        ->assertSee('mailto:gpacaricom@gmail.com')
-        ->assertSee('mailto:admin@ourgpa.com')
+        ->assertSee('mailto:registrar@ourgpa.com')
         ->assertSeeText('@gpa_caribbean')
         ->assertSeeText('Send us a message');
 });
@@ -63,7 +62,7 @@ test('programme enrolment stores the selected programme for the authenticated lo
     Http::preventStrayRequests();
 
     $this->actingAs($user)->post(route('gpa.program-registration.store', ['program' => $program->id]), [
-        'FirstName' => 'Jordan', 'LastName' => 'Smith', 'Email' => 'jordan@example.com', 'PhoneNumber' => '5550100', 'ProgramName' => 'Forged programme',
+        'program_id' => $program->id, 'FirstName' => 'Jordan', 'LastName' => 'Smith', 'Email' => 'jordan@example.com', 'PhoneNumber' => '5550100', 'ProgramName' => 'Forged programme',
     ])->assertRedirectToRoute('gpa.program-registration.create', ['program' => $program->id]);
 
     $this->assertDatabaseHas('program_registrations', ['user_id' => $user->id, 'program_id' => $program->id]);

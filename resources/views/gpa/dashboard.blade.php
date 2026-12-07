@@ -29,6 +29,7 @@
         <div class="gpa-error" role="alert">Programmes are temporarily unavailable. Please refresh to try again.</div>
     @endif
 
+    @include('partials.member-work-travel-summary')
     @include('partials.member-analytics')
 
     <section class="gpa-panel gpa-stack member-schedule" aria-labelledby="gpa-events">
@@ -74,6 +75,7 @@
             <div class="gpa-quick-actions">
                 <a href="{{ route('gpa.travel.progress') }}"><span class="member-shortcut-icon" aria-hidden="true">@include('partials.admin.icon', ['name' => 'airplane'])</span><strong>Work &amp; Travel</strong><small>View application →</small></a>
                 <a href="{{ route('gpa.account.programs') }}"><span class="member-shortcut-icon" aria-hidden="true">@include('partials.admin.icon', ['name' => 'education'])</span><strong>Programmes</strong><small>Browse opportunities →</small></a>
+                <a href="{{ route('gpa.account.services') }}"><span class="member-shortcut-icon" aria-hidden="true">@include('partials.admin.icon', ['name' => 'grid'])</span><strong>Services</strong><small>Manage registrations →</small></a>
                 <a href="{{ route('gpa.about') }}"><span class="member-shortcut-icon" aria-hidden="true">@include('partials.admin.icon', ['name' => 'target'])</span><strong>Leadership</strong><small>Explore development →</small></a>
                 <a href="{{ route('gpa.contact') }}"><span class="member-shortcut-icon" aria-hidden="true">@include('partials.admin.icon', ['name' => 'mail'])</span><strong>Contact GPA</strong><small>Get assistance →</small></a>
             </div>

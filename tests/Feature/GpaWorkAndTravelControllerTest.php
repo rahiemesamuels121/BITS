@@ -18,14 +18,15 @@ test('the travel wizard remains public but requires a local member to submit', f
 
 test('local travel submission requires all acknowledgements and a private receipt', function () {
     $user = User::factory()->for(Role::member())->create();
+    WorkTravelApplication::factory()->draft()->for($user, 'user')->create();
     $this->actingAs($user)->postJson(route('gpa.travel.store'), [])->assertUnprocessable()
         ->assertJsonValidationErrors(['initials', 'receipt', 'applicant_signature', 'FirstName', 'LastName', 'Email']);
-    $this->assertDatabaseCount('work_travel_applications', 0);
+    $this->assertDatabaseCount('work_travel_reviews', 0);
 });
 
 test('travel start sends local members to the correct application step', function () {
     $user = User::factory()->for(Role::member())->create();
-    $this->actingAs($user)->get(route('gpa.travel.start'))->assertRedirectToRoute('gpa.travel.create');
+    $this->actingAs($user)->get(route('gpa.travel.start'))->assertRedirectToRoute('gpa.travel.information');
     WorkTravelApplication::factory()->for($user, 'user')->create();
     $this->get(route('gpa.travel.start'))->assertRedirectToRoute('gpa.travel.review');
 });
@@ -35,7 +36,7 @@ test('application progress shows locally saved stages and exports an owner-only 
     WorkTravelApplication::factory()->for($user, 'user')->create(['application' => ['firstname' => 'Jordan', 'lastname' => 'Smith', 'dateofbirth' => '2000-12-02', 'allacknowledgementsapproved' => true]]);
     Http::preventStrayRequests();
 
-    $this->actingAs($user)->get(route('gpa.travel.progress'))->assertOk()->assertSeeText('Application Journey');
+    $this->actingAs($user)->get(route('gpa.travel.progress'))->assertOk()->assertSeeText('Application Journey')->assertSeeText('View Application');
     $this->get(route('gpa.travel.review'))->assertOk()->assertSeeText('02 Dec 2000')->assertSeeText('Acknowledgements Approved');
     $pdf = $this->get(route('gpa.travel.download'));
     $pdf->assertOk()->assertHeader('Content-Type', 'application/pdf');

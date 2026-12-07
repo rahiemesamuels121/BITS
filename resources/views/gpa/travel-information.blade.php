@@ -65,7 +65,11 @@
             <p class="gpa-eyebrow">Ready for Summer 2027?</p>
             <h2>Start Your Work &amp; Travel Journey</h2>
             <p>If you meet the requirements and are ready to continue, begin your registration today.</p>
-            <a class="gpa-button gpa-button-gold" href="{{ route('gpa.travel.start') }}">Get Started <span aria-hidden="true">→</span></a>
+            @if (auth()->user()?->isMember())
+                <form method="post" action="{{ route('gpa.travel.register') }}">@csrf<button class="gpa-button gpa-button-gold" type="submit">Register / continue application →</button></form>
+            @else
+                <a class="gpa-button gpa-button-gold" href="{{ route('gpa.travel.start') }}">Get Started <span aria-hidden="true">→</span></a>
+            @endif
         </section>
     </div>
 @endsection

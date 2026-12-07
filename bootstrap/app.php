@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureClientSessionIsValid;
 use App\Http\Middleware\RedirectToRoleDashboard;
 use App\Http\Middleware\RequireAdmin;
+use App\Http\Middleware\RequireGpaAccount;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -23,6 +24,10 @@ return Application::configure(basePath: dirname(__DIR__))
             : route('login'));
         $middleware->append(SecurityHeaders::class);
         $middleware->prependToPriorityList(SubstituteBindings::class, RequireAdmin::class);
+        $middleware->prependToPriorityList(SubstituteBindings::class, RequireGpaAccount::class);
+        $middleware->prependToPriorityList(RequireGpaAccount::class, EnsureAccountIsActive::class);
+        $middleware->prependToPriorityList(EnsureAccountIsActive::class, RedirectToRoleDashboard::class);
+        $middleware->prependToPriorityList(RedirectToRoleDashboard::class, EnsureClientSessionIsValid::class);
         $middleware->web(append: [EnsureClientSessionIsValid::class, RedirectToRoleDashboard::class, EnsureAccountIsActive::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -7,15 +7,15 @@
         <meta name="description" content="@yield('description', ($gpaSite ?? false) ? 'Education, leadership and international work opportunities for young people across the Caribbean.' : 'A calmer approach to service delivery. Explore the GPA service desk concept.')">
         <meta name="theme-color" content="{{ ($gpaSite ?? false) ? '#00A9CE' : '#02AEB9' }}">
         <title>@yield('title', 'GPA')</title>
-        @fonts('instrument-sans')
+        @fonts(['instrument-sans', 'manrope'])
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Audiowide&display=swap" rel="stylesheet">
         @vite(['resources/css/app.css', 'resources/js/app.js'])
-        <link rel="icon" type="image/png" href="{{ asset('images/gpa-favicon.png') }}">
+        @include('partials.favicon')
         @stack('head')
     </head>
-    <body @class(['corporate-site', 'gpa-site' => $gpaSite ?? false])>
+    <body @class(['corporate-site', 'gpa-site' => $gpaSite ?? false, 'gpa-patterned-page' => request()->routeIs('gpa.program*', 'gpa.service*', 'gpa.travel.*')])>
         <a class="skip-link" href="#main-content">Skip to content</a>
         <div class="ambient-background" aria-hidden="true"></div>
         @include('partials.header')

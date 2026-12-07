@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CodeWorkAndTravelApplicationStatus;
 use App\Models\Contract;
 use App\Models\Form;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\WorkTravelApplication;
 use App\Services\Forms\ClientResponseService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
@@ -41,7 +43,12 @@ class DashboardController extends Controller
             'published_forms' => $formStatusCounts['published'],
         ];
 
+        $pendingTravel = WorkTravelApplication::query()->whereNotNull('submitted_at')->whereNull('confirmed_at')
+            ->whereHas('status', fn ($query) => $query->where('code', CodeWorkAndTravelApplicationStatus::PENDING_REVIEW));
+
         return view('admin.dashboard', [
+            'pendingTravelCount' => (clone $pendingTravel)->count(),
+            'pendingTravelApplications' => $pendingTravel->with('user')->orderBy('submitted_at')->orderBy('id')->limit(6)->get(),
             'stats' => $stats,
             'isAdmin' => $isAdmin,
             'formStatusCounts' => $formStatusCounts,

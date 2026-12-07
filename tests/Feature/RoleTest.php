@@ -30,22 +30,23 @@ class RoleTest extends TestCase
         $this->assertDatabaseHas('roles', ['id' => $staffId, 'code' => 'staff', 'name' => 'Staff']);
     }
 
-    public function test_staff_can_be_selected_for_accounts_without_granting_admin_permissions(): void
+    public function test_client_forms_reject_staff_roles_without_granting_admin_permissions(): void
     {
         $this->seed(RoleSeeder::class);
         $admin = User::factory()->for(Role::query()->where('code', Role::ADMIN)->sole())->create();
         $client = User::factory()->for(Role::query()->where('code', Role::AGENCY)->sole())->create();
         $staffRole = Role::query()->where('code', Role::STAFF)->sole();
 
-        $this->actingAs($admin)->get(route('clients.create'))->assertOk()->assertSee('Staff');
-        $this->get(route('clients.edit', $client))->assertOk()->assertSee('Staff');
+        $this->actingAs($admin)->get(route('clients.create'))->assertOk()->assertDontSee('name="role_id"', false);
+        $this->get(route('clients.edit', $client))->assertOk()->assertDontSee('name="role_id"', false);
         $this->post(route('clients.store'), [
             'name' => 'Staff member', 'email' => 'staff@example.com',
             'password' => 'staff-password-123', 'password_confirmation' => 'staff-password-123',
             'is_active' => true, 'role_id' => $staffRole->id,
-        ])->assertRedirect(route('clients.index'));
+        ])->assertSessionHasErrors('role_id');
 
-        $staff = User::query()->where('email', 'staff@example.com')->sole();
+        $this->assertDatabaseMissing('users', ['email' => 'staff@example.com']);
+        $staff = User::factory()->for($staffRole)->create();
         $this->assertSame($staffRole->id, $staff->role_id);
         $this->assertFalse($staff->isAdmin());
         $this->assertFalse(Gate::forUser($staff)->allows('manage-clients'));

@@ -118,6 +118,7 @@ body.corporate-site.gpa-site .gpa-page-hero {
 body.corporate-site.gpa-site .gpa-page-hero h1 { max-width: 1000px; font-size: clamp(32px, 4.2vw, 56px); line-height: 1.15; }
 body.corporate-site.gpa-site .gpa-page-hero p:not(.gpa-eyebrow) { max-width: 760px; margin-top: 20px; font-size: 17px; line-height: 1.8; }
 body.corporate-site.gpa-site .gpa-contact-card { border-top: 3px solid var(--gpa-blue); }
+body.corporate-site.gpa-site .gpa-contact-whatsapp { border-top-color: #25d366; }
 body.corporate-site.gpa-site .gpa-contact-form { border-top: 3px solid var(--gpa-gold); }
 body.corporate-site.gpa-site .gpa-footer { border-top: 3px solid var(--gpa-gold); padding-block: 56px 24px; background: var(--gpa-surface); }
 body.corporate-site.gpa-site .gpa-footer-grid { grid-template-columns: 1.5fr 1fr 1fr; gap: 48px; }
@@ -188,8 +189,6 @@ body.corporate-site.loan-review .loan-review-header { border-bottom: 1px solid v
 }
 
 @media (max-width: 480px) {
-    body.corporate-site.gpa-site .gpa-home-hero .gpa-actions { align-items: stretch; flex-direction: column; }
-    body.corporate-site.gpa-site .gpa-home-hero .gpa-actions a { width: 100%; text-align: center; }
     body.corporate-site.gpa-site .gpa-grid { gap: 16px; }
     body.corporate-site.gpa-site .gpa-panel { padding: 24px 20px; }
     body.corporate-site.gpa-site .gpa-footer-grid { grid-template-columns: minmax(0, 1fr); }
@@ -205,30 +204,20 @@ body.corporate-site.gpa-site .gpa-home-hero {
     background: var(--gpa-blue-tint);
 }
 
-body.corporate-site.gpa-site .gpa-home-page .gpa-carousel-photos::after {
+body.corporate-site.gpa-site .gpa-home-page .gpa-carousel-overlay {
     background: linear-gradient(90deg,
-        color-mix(in srgb, var(--gpa-blue) 12%, white) 0%,
-        color-mix(in srgb, var(--gpa-blue) 8%, #ffffffed) 43%,
+        color-mix(in srgb, var(--gpa-blue) 12%, white) 0% 30%,
+        color-mix(in srgb, var(--gpa-blue) 8%, #ffffffed) 60%,
         #ffffff26 100%);
 }
 
-body.corporate-site.gpa-site .gpa-home-hero .gpa-hero-description {
+body.corporate-site.gpa-site .gpa-home-hero :is(.gpa-hero-description, .gpa-carousel-copy) {
     padding-left: 20px;
     border-left: 3px solid var(--gpa-blue);
     color: var(--gpa-ink);
 }
 
-body.corporate-site.gpa-site .gpa-home-hero .gpa-button-gold {
-    border-color: var(--gpa-gold);
-    color: var(--gpa-ink);
-    background: var(--gpa-gold);
-}
-
-body.corporate-site.gpa-site .gpa-home-hero .gpa-button-outline {
-    border-color: var(--gpa-blue);
-    color: var(--gpa-ink);
-    background: var(--gpa-blue);
-}
+body.corporate-site.gpa-site .gpa-home-hero .gpa-carousel-copy { border-left-width: 4px; border-left-color: var(--gpa-gold); }
 
 body.corporate-site.gpa-site .gpa-carousel-controls [aria-pressed='true']::before {
     border-color: var(--gpa-gold);
@@ -656,3 +645,28 @@ body.corporate-site.gpa-login-page .gpa-login-card {
 body.corporate-site.gpa-login-page .login-portals { border-color: #d3e8ef; background: #f0f8fb; }
 body.corporate-site.gpa-login-page .login-portals a[aria-current="page"] { color: #314150; background: #ffe49a; }
 body.corporate-site.gpa-login-page .auth-field input:focus-visible { outline: 2px solid #16829b; outline-offset: 2px; border-color: #16829b; background: #f6fcfe; }
+
+/* Journey steps reveal once on entry; content stays visible without JavaScript. */
+@media (prefers-reduced-motion: no-preference) {
+    body.corporate-site.gpa-site .gpa-process li.gpa-step-revealed {
+        position: relative;
+        border-top-color: transparent;
+    }
+    body.corporate-site.gpa-site .gpa-process li.gpa-step-revealed::after {
+        content: '';
+        position: absolute;
+        top: -2px;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: linear-gradient(90deg, var(--gpa-gold) 0 12%, var(--gpa-blue) 42% 100%);
+        transform-origin: left;
+        animation: gpa-journey-line 900ms cubic-bezier(.22, 1, .36, 1) var(--journey-delay, 0ms) both;
+    }
+}
+@keyframes gpa-journey-line {
+    from { transform: scaleX(0); opacity: 0; }
+    to { transform: scaleX(1); opacity: 1; }
+}
+
+body.corporate-site.gpa-site .gpa-news-card { padding: 0; overflow: hidden; }

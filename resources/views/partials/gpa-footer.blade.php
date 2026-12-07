@@ -18,9 +18,10 @@
             <div>
                 <h2>Contact</h2>
                 <ul>
-                    <li><a href="{{ config('gpa.phone_url') }}">{{ config('gpa.phone') }}</a></li>
-                    <li><a href="mailto:{{ config('gpa.footer_email') }}">{{ config('gpa.footer_email') }}</a></li>
-                    <li><a href="{{ config('gpa.instagram_url') }}" target="_blank" rel="noopener noreferrer">{{ config('gpa.instagram_handle') }}</a></li>
+                    <li><a class="gpa-footer-contact-link" href="{{ config('gpa.phone_url') }}" aria-label="Call GPA at {{ config('gpa.phone') }}"><span class="gpa-footer-contact-icon" aria-hidden="true">@include('partials.admin.icon', ['name' => 'phone'])</span><span>{{ config('gpa.phone') }}</span></a></li>
+                    <li><a class="gpa-footer-contact-link" href="mailto:{{ config('gpa.footer_email') }}" aria-label="Email GPA at {{ config('gpa.footer_email') }}"><span class="gpa-footer-contact-icon" aria-hidden="true">@include('partials.admin.icon', ['name' => 'mail'])</span><span>{{ config('gpa.footer_email') }}</span></a></li>
+                    <li><a class="gpa-footer-contact-link" href="{{ config('gpa.whatsapp_url') }}" target="_blank" rel="noopener noreferrer" aria-label="Message GPA on WhatsApp at {{ config('gpa.whatsapp_phone') }}"><span class="gpa-footer-contact-icon" aria-hidden="true">@include('partials.social-icon', ['name' => 'whatsapp'])</span><span>{{ config('gpa.whatsapp_phone') }}</span></a></li>
+                    <li><a class="gpa-footer-contact-link" href="{{ config('gpa.instagram_url') }}" target="_blank" rel="noopener noreferrer" aria-label="GPA on Instagram"><span class="gpa-footer-contact-icon" aria-hidden="true">@include('partials.social-icon', ['name' => 'instagram', 'gradientId' => 'gpa-footer-contact-instagram-gradient'])</span><span>{{ config('gpa.instagram_handle') }}</span></a></li>
                 </ul>
             </div>
         </div>

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'description', 'code_program_type_id', 'starts_at'])]
+#[Fillable(['name', 'description', 'code_program_type_id', 'starts_at', 'duration', 'duration_unit'])]
 class Program extends Model
 {
     /** @use HasFactory<ProgramFactory> */
@@ -19,8 +19,18 @@ class Program extends Model
         return $this->hasMany(ProgramRegistration::class);
     }
 
+    public function durationLabel(): string
+    {
+        if ($this->duration === null) {
+            return 'To be confirmed';
+        }
+        $unit = $this->duration_unit ?? 'days';
+
+        return $this->duration.' '.($this->duration === 1 ? rtrim($unit, 's') : $unit);
+    }
+
     protected function casts(): array
     {
-        return ['starts_at' => 'datetime'];
+        return ['starts_at' => 'datetime', 'duration' => 'integer'];
     }
 }

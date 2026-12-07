@@ -4,22 +4,36 @@
 @section('description', 'Explore education, leadership and international work programmes designed to help young people across the Caribbean take their next step.')
 
 @section('content')
+    @php
+        $carouselSlides = config('gpa.carousel_slides');
+    @endphp
     <div class="gpa-home-page">
-        <section class="gpa-home-hero" aria-labelledby="home-title">
+        <section class="gpa-home-hero" aria-labelledby="home-title" aria-roledescription="carousel" data-gpa-carousel>
             <div class="gpa-container gpa-home-hero-layout">
-                <div>
+                <div class="gpa-hero-copy">
                     <h1 id="home-title" class="sr-only">GPA Caribbean</h1>
                     <img class="gpa-hero-logo" src="{{ asset('images/gpa-logo.png') }}" alt="GPA Caribbean — Global Preparation Academy" width="2715" height="2035" fetchpriority="high">
-                    <p class="gpa-hero-description">Explore education, leadership and international work programmes designed to help young people across the Caribbean take their next step.</p>
-                    <div class="gpa-actions">
-                        <a class="gpa-button gpa-button-gold" href="{{ route('gpa.travel.information') }}">Apply for Work &amp; Travel 2027</a>
-                        <a class="gpa-button gpa-button-outline" href="{{ route('gpa.programs') }}">Explore Programmes</a>
-                    </div>
+                    <p class="gpa-hero-description">Empowering Caribbean youth through global knowledge, skills development, transformative opportunities and practical real-world experiences</p>
                 </div>
-                @include('partials.gpa-carousel')
+                @include('partials.gpa-carousel', ['slides' => $carouselSlides])
+            </div>
+            <div class="gpa-container gpa-carousel-footer">
+                <div class="gpa-carousel-copy" aria-live="polite" aria-atomic="true">
+                    @foreach ($carouselSlides as $slide)
+                        <div class="gpa-carousel-caption" id="gpa-slide-caption-{{ $loop->index }}" data-gpa-caption aria-hidden="{{ $loop->first ? 'false' : 'true' }}">
+                            <h2 class="gpa-carousel-title">@include('partials.admin.icon', ['name' => 'info'])<span>{{ $slide['title'] }}</span></h2>
+                            <p class="gpa-carousel-description">{{ $slide['description'] }}</p>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="gpa-carousel-controls" aria-label="Slideshow controls" hidden>
+                    <button type="button" data-gpa-playback aria-label="Play slideshow"><span aria-hidden="true">▶</span></button>
+                    @foreach ($carouselSlides as $slide)
+                        <button type="button" data-gpa-slide="{{ $loop->index }}" aria-label="Show {{ $slide['title'] }} slide" aria-controls="gpa-slide-image-{{ $loop->index }} gpa-slide-caption-{{ $loop->index }}" aria-pressed="{{ $loop->first ? 'true' : 'false' }}"></button>
+                    @endforeach
+                </div>
             </div>
         </section>
-
         <section class="gpa-section" id="what-we-do" aria-labelledby="programs-title">
             <div class="gpa-container">
                 <div class="gpa-section-intro">
@@ -58,7 +72,7 @@
                 <div>
                     <p class="gpa-eyebrow">About GPA Caribbean</p>
                     <h2 id="about-title">Preparing young people for what comes next</h2>
-                    <p>GPA Caribbean connects young people with education, mentorship, professional development and opportunities abroad. Our programmes help participants build skills they can use in their careers and communities.</p>
+                    <p>GPA Caribbean connects young people with education, mentorship, professional development and opportunities. Our programmes help participants build skills they can use in their careers and communities.</p>
                     <a href="{{ route('gpa.about') }}" class="gpa-button gpa-button-outline">Learn About GPA</a>
                 </div>
             </div>
@@ -98,15 +112,18 @@
                                 $date = !empty($article['createddate']) ? date_create_immutable($article['createddate']) : null;
                                 $link = $article['hyperlink'] ?? '';
                             @endphp
-                            <article class="gpa-panel">
-                                @if ($date)
-                                    <time datetime="{{ $date->format('Y-m-d') }}">{{ $date->format('M d, Y') }}</time>
-                                @endif
-                                <h3>{{ $article['title'] ?? '' }}</h3>
-                                <p>{{ $article['shortdescription'] ?? '' }}</p>
-                                @if (filter_var($link, FILTER_VALIDATE_URL) && in_array(strtolower(parse_url($link, PHP_URL_SCHEME)), ['https', 'http'], true))
-                                    <a class="gpa-text-link" href="{{ $link }}" target="_blank" rel="noopener noreferrer">Read More</a>
-                                @endif
+                            <article class="gpa-panel gpa-news-card">
+                                @if ($article['imageurl'])<img class="gpa-news-image" src="{{ $article['imageurl'] }}" alt="{{ $article['imagealt'] }}" width="1200" height="675" loading="lazy" decoding="async">@endif
+                                <div class="gpa-news-copy">
+                                    @if ($date)
+                                        <time datetime="{{ $date->format('Y-m-d') }}">{{ $date->format('M d, Y') }}</time>
+                                    @endif
+                                    <h3>{{ $article['title'] ?? '' }}</h3>
+                                    <p>{{ $article['shortdescription'] ?? '' }}</p>
+                                    @if (filter_var($link, FILTER_VALIDATE_URL) && in_array(strtolower(parse_url($link, PHP_URL_SCHEME)), ['https', 'http'], true))
+                                        <a class="gpa-text-link" href="{{ $link }}" target="_blank" rel="noopener noreferrer">Read More</a>
+                                    @endif
+                                </div>
                             </article>
                         @endforeach
                     </div>

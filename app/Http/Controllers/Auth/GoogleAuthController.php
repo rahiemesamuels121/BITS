@@ -91,7 +91,7 @@ class GoogleAuthController extends Controller
         $user = User::withTrashed()->where('google_id', $subject)->first();
         if (! $user) {
             $user = new User;
-            $user->role()->associate(Role::member());
+            $user->role()->associate(Role::signupMember());
             $name = $profile->json('name');
             $user->forceFill([
                 'google_id' => $subject,

@@ -13,7 +13,14 @@ for (const origin of ['http://localhost:8000', 'http://127.0.0.1:8000']) {
         assert.equal(response.headers.get('Access-Control-Allow-Origin'), origin, `The browser at ${origin} must be allowed to load ${module}.`);
         await response.arrayBuffer();
     }
-    console.log(`Browser module CORS passed for ${origin} (${modules.length} modules).`);
+    const stylesheet = await fetch(new URL('/resources/css/app.css', assetOrigin), {
+        headers: { Origin: origin, Accept: 'text/css,*/*;q=0.1' },
+    });
+    assert.equal(stylesheet.status, 200, 'The application stylesheet must load successfully.');
+    assert.match(stylesheet.headers.get('Content-Type') || '', /text\/css/, 'Stylesheet links must receive CSS, not a JavaScript module.');
+    assert.equal(stylesheet.headers.get('Access-Control-Allow-Origin'), origin);
+    assert.match(await stylesheet.text(), /\.gpa-page-hero/, 'The public page styles must be included.');
+    console.log(`Browser asset CORS passed for ${origin} (${modules.length} modules and CSS).`);
 }
 const rejected = await fetch(new URL('/resources/js/app.js', assetOrigin), { headers: { Origin: 'https://example.invalid' } });
 assert.equal(rejected.headers.get('Access-Control-Allow-Origin'), null, 'Unrelated origins must not be allowed.');

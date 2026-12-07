@@ -57,7 +57,7 @@ class ClientManagementTest extends TestCase
         $admin = $this->account(Role::ADMIN);
         $this->actingAs($admin)->get(route('clients.create'))->assertOk()
             ->assertViewHas('roles', fn ($roles) => ! $roles->contains('code', Role::ADMIN))
-            ->assertSee('name="role_id"', false)->assertSee('Agency');
+            ->assertDontSee('name="role_id"', false);
 
         $this->post(route('clients.store'), [
             'name' => 'Additional admin', 'email' => 'additional-admin@example.com',
@@ -68,7 +68,7 @@ class ClientManagementTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'additional-admin@example.com']);
     }
 
-    public function test_client_creation_requires_an_existing_role_without_creating_an_account(): void
+    public function test_client_creation_assigns_the_client_role_and_rejects_unknown_roles(): void
     {
         $admin = $this->account(Role::ADMIN);
         $data = [
@@ -76,9 +76,10 @@ class ClientManagementTest extends TestCase
             'password' => 'client-password-123', 'password_confirmation' => 'client-password-123',
             'is_active' => true,
         ];
-        $this->actingAs($admin)->post(route('clients.store'), $data)->assertSessionHasErrors('role_id');
+        $this->actingAs($admin)->post(route('clients.store'), $data)->assertRedirect(route('clients.index'));
+        $this->assertSame(Role::AGENCY, User::where('email', $data['email'])->sole()->role->code);
         $this->post(route('clients.store'), [...$data, 'role_id' => 999999])->assertSessionHasErrors('role_id');
-        $this->assertDatabaseMissing('users', ['email' => 'invalid-role@example.com']);
+        $this->assertSame(1, User::where('email', 'invalid-role@example.com')->count());
     }
 
     public function test_client_creation_validates_email_uniqueness_and_password_confirmation(): void
@@ -171,25 +172,18 @@ class ClientManagementTest extends TestCase
         $this->put(route('clients.update', $client), ['name' => 'Duplicate', 'email' => $admin->email])->assertSessionHasErrors('email');
     }
 
-    public function test_admin_can_change_a_client_role_and_revoke_existing_sessions(): void
+    public function test_admin_cannot_promote_a_client_to_admin(): void
     {
         $admin = $this->account(Role::ADMIN);
         $client = $this->account(Role::AGENCY);
-        $password = $client->password;
-        $remember = $client->remember_token;
-        config(['session.driver' => 'database']);
-        DB::table('sessions')->insert(['id' => 'role-change-session', 'user_id' => $client->id, 'payload' => '', 'last_activity' => time()]);
-        $this->actingAs($admin)->get(route('clients.edit', $client))->assertOk()
-            ->assertSee('name="role_id"', false)->assertSee('value="'.$client->role_id.'" selected', false);
+        $this->actingAs($admin)->get(route('clients.edit', $client))->assertOk()->assertDontSee('name="role_id"', false);
+
         $this->put(route('clients.update', $client), [
-            'name' => $client->name, 'email' => $client->email, 'role_id' => $admin->role_id,
-        ])->assertRedirect(route('clients.index'));
-        $client->refresh();
-        $this->assertTrue($client->isAdmin());
-        $this->assertSame($password, $client->password);
-        $this->assertNotSame($remember, $client->remember_token);
-        $this->assertDatabaseMissing('sessions', ['id' => 'role-change-session']);
-        $this->get(route('clients.index'))->assertDontSee($client->email);
+            'name' => 'Attempted promotion', 'email' => $client->email, 'role_id' => $admin->role_id,
+        ])->assertSessionHasErrors('role_id');
+
+        $this->assertSame(Role::AGENCY, $client->fresh()->role->code);
+        $this->assertSame($client->name, $client->fresh()->name);
     }
 
     public function test_invalid_client_roles_do_not_update_account_details(): void

@@ -16,22 +16,22 @@ class CreateUser extends Command
     protected $signature = 'user:create
         {--name= : Account holder name}
         {--email= : Account email address}
-        {--role= : Role code: admin or agency}';
+        {--role= : Role code: agency}';
 
-    protected $description = 'Create an account with an Agency or Admin role and a privately entered password';
+    protected $description = 'Create a client account with a privately entered password';
 
     public function handle(): int
     {
         $attributes = [
             'name' => trim((string) ($this->option('name') ?? $this->ask('Name'))),
             'email' => Str::lower(trim((string) ($this->option('email') ?? $this->ask('Email address')))),
-            'role' => $this->option('role') ?? $this->choice('Role', [Role::ADMIN, Role::AGENCY]),
+            'role' => $this->option('role') ?? Role::AGENCY,
         ];
 
         $validator = Validator::make($attributes, [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:254', 'unique:users,email'],
-            'role' => ['required', Rule::in([Role::ADMIN, Role::AGENCY])],
+            'role' => ['required', Rule::in([Role::AGENCY])],
         ]);
 
         if ($validator->fails()) {

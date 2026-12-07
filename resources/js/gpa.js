@@ -1,16 +1,26 @@
 for (const carousel of document.querySelectorAll('[data-gpa-carousel]')) {
     const photos = [...carousel.querySelectorAll('.gpa-carousel-photos img')];
+    const captions = [...carousel.querySelectorAll('[data-gpa-caption]')];
     const controls = carousel.querySelector('.gpa-carousel-controls');
-    const liveRegion = carousel.querySelector('.gpa-carousel-photos');
+    const liveRegion = carousel.querySelector('.gpa-carousel-copy');
     const playback = carousel.querySelector('[data-gpa-playback]');
     const buttons = [...carousel.querySelectorAll('[data-gpa-slide]')];
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const header = document.querySelector('.gpa-top-nav');
+    if (header) {
+        const updateHeaderHeight = () => carousel.style.setProperty('--gpa-header-height', `${header.getBoundingClientRect().height}px`);
+        updateHeaderHeight();
+        if (typeof window.ResizeObserver === 'function') {
+            new window.ResizeObserver(updateHeaderHeight).observe(header);
+        }
+    }
     let selected = 0;
     let timer;
 
     function showSlide(index) {
         selected = index;
         photos.forEach((photo, position) => photo.setAttribute('aria-hidden', String(index !== position)));
+        captions.forEach((caption, position) => caption.setAttribute('aria-hidden', String(index !== position)));
         buttons.forEach((button, position) => button.setAttribute('aria-pressed', String(index === position)));
     }
 
@@ -49,15 +59,4 @@ if (accountType && organization) {
     };
     accountType.addEventListener('change', updateOrganization);
     updateOrganization();
-}
-
-const registrationLink = document.querySelector('[data-gpa-registration-link]');
-const registrationDialog = document.querySelector('[data-gpa-registration-dialog]');
-if (registrationLink && typeof registrationDialog?.showModal === 'function') {
-    registrationLink.addEventListener('click', (event) => {
-        if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-            event.preventDefault();
-            registrationDialog.showModal();
-        }
-    });
 }

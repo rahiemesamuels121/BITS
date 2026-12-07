@@ -18,6 +18,10 @@
                 <span class="gpa-card-icon">@include('partials.admin.icon', ['name' => 'phone'])</span>
                 <div><h2>Call Us</h2><a href="{{ config('gpa.phone_url') }}">{{ config('gpa.phone') }}</a></div>
             </div>
+            <div class="gpa-panel gpa-contact-card gpa-contact-whatsapp">
+                <span class="gpa-card-icon">@include('partials.social-icon', ['name' => 'whatsapp'])</span>
+                <div><h2>WhatsApp</h2><a href="{{ config('gpa.whatsapp_url') }}" target="_blank" rel="noopener noreferrer" aria-label="Chat with GPA on WhatsApp at {{ config('gpa.whatsapp_phone') }}">{{ config('gpa.whatsapp_phone') }} <span aria-hidden="true">↗</span></a><p>Tap to start a chat with GPA.</p></div>
+            </div>
             <div class="gpa-panel gpa-contact-card">
                 <span class="gpa-card-icon">@include('partials.admin.icon', ['name' => 'mail'])</span>
                 <div><h2>Email</h2><a href="mailto:{{ config('gpa.contact_email') }}">{{ config('gpa.contact_email') }}</a></div>

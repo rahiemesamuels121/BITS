@@ -11,7 +11,6 @@
             </div>
         </section>
     @else
-        @inject('memberSession', 'App\Services\Auth\GpaSession')
         <section class="gpa-page-hero">
             <div class="gpa-container">
                 <p class="gpa-eyebrow">Our Programmes</p>
@@ -23,25 +22,17 @@
             <article class="gpa-panel gpa-program-details">
                 <h2 id="program-overview-title">About This Program</h2>
                 <p>{{ $program['programdescription'] ?? '' }}</p>
+                <dl class="gpa-description-list"><div><dt>Duration</dt><dd>{{ $program['durationlabel'] }}</dd></div></dl>
                 <div class="gpa-actions">
                     @php($date = !empty($program['programdate']) ? date_create_immutable($program['programdate']) : null)
                     @if ($date)
-                        <time datetime="{{ $date->format('Y-m-d') }}">{{ $date->format('l, F d, Y') }}</time>
+                        <time datetime="{{ $date->format('Y-m-d') }}">Start date: {{ $date->format('l, F d, Y') }}</time>
                     @endif
-                    <a class="gpa-button gpa-button-gold" href="{{ route('gpa.program-registration.create', ['program' => $programId]) }}" @if (!$memberSession->current()) data-gpa-registration-link @endif>Register for This Program</a>
+                    <a class="gpa-button gpa-button-gold" href="{{ route('gpa.program-registration.create', ['program' => $programId]) }}">{{ $registration ? 'View your application' : 'Sign up for this programme' }}</a>
                 </div>
             </article>
         </section>
 
-        @unless ($memberSession->current())
-            <dialog class="gpa-dialog gpa-panel" data-gpa-registration-dialog aria-labelledby="gpa-login-required">
-                <h2 id="gpa-login-required">Login Required</h2>
-                <p>You must be logged in to continue.</p>
-                <form method="dialog" class="gpa-actions">
-                    <a class="gpa-button gpa-button-gold" href="{{ route('gpa.program-registration.create', ['program' => $programId]) }}">Login</a>
-                    <button type="submit" class="gpa-button gpa-button-outline">Cancel</button>
-                </form>
-            </dialog>
-        @endunless
+
     @endif
 @endsection

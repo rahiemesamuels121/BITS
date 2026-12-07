@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\Testimonial;
 use App\Models\User;
 use Database\Seeders\MemberContentSeeder;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -31,13 +32,16 @@ test('home feeds read published local content and never make an HTTP request', f
 
 test('member signup persists a hashed local member account without accepting a privileged role', function () {
     Http::preventStrayRequests();
+    $this->seed(RoleSeeder::class);
+    Role::member();
     $this->post(route('gpa.account.store'), [
         'roleId' => 1, 'firstname' => 'Jordan', 'lastname' => 'Smith', 'organization' => 'Youth Group',
         'email' => 'JORDAN@example.com', 'password' => 'member-password', 'telephone' => '5550100', 'address' => 'Kingston',
-        'role_id' => 2, 'is_active' => false,
+        'id' => 999999, 'role_id' => 2, 'is_active' => false,
     ])->assertRedirectToRoute('login');
 
     $user = User::where('email', 'jordan@example.com')->sole();
+    expect($user->id)->not->toBe(999999);
     expect($user->role->code)->toBe(Role::MEMBER);
     expect($user->account_type)->toBe('organization');
     expect($user->organization)->toBe('Youth Group');
@@ -58,7 +62,7 @@ test('programme registration is local idempotent and owned by the signed-in memb
     $user = User::factory()->for($role)->create();
     $program = Program::factory()->create(['name' => 'Regional Training', 'starts_at' => '2027-02-15']);
     Http::preventStrayRequests();
-    $payload = ['FirstName' => 'Jordan', 'LastName' => 'Smith', 'Email' => $user->email, 'PhoneNumber' => '5550100', 'user_id' => 999, 'ProgramName' => 'Forged programme'];
+    $payload = ['program_id' => $program->id, 'FirstName' => 'Jordan', 'LastName' => 'Smith', 'Email' => $user->email, 'PhoneNumber' => '5550100', 'user_id' => 999, 'ProgramName' => 'Forged programme'];
 
     $this->actingAs($user)->post(route('gpa.program-registration.store', ['program' => $program->id]), $payload)->assertRedirect();
     $this->post(route('gpa.program-registration.store', ['program' => $program->id]), $payload)->assertRedirect();
@@ -96,7 +100,7 @@ test('legacy API session values cannot grant access to local private pages', fun
 test('admins can manage local programmes and publish homepage content', function () {
     $admin = User::factory()->admin()->create();
     $category = DB::table('code_program_type')->insertGetId(['name' => 'Training']);
-    $this->actingAs($admin)->post(route('admin.content.store', 'programmes'), ['name' => 'Local training', 'code_program_type_id' => $category, 'starts_at' => '2027-02-01T10:00'])
+    $this->actingAs($admin)->post(route('admin.content.store', 'programmes'), ['name' => 'Local training', 'code_program_type_id' => $category, 'starts_at' => '2027-02-01T10:00', 'duration' => 6, 'duration_unit' => 'weeks'])
         ->assertRedirectToRoute('admin.content.index', 'programmes');
     $this->assertDatabaseHas('programs', ['name' => 'Local training']);
     $this->post(route('admin.content.store', 'articles'), ['title' => 'New local announcement', 'short_description' => 'Programme news', 'published_at' => now()->subDay()->format('Y-m-d H:i:s')])->assertRedirect();
@@ -104,7 +108,7 @@ test('admins can manage local programmes and publish homepage content', function
     $this->get(route('admin.content.index', 'programmes'))->assertOk()->assertSeeText('Local training');
     $program = Program::sole();
     $this->get(route('admin.content.edit', ['type' => 'programmes', 'record' => $program->id]))->assertOk();
-    $this->patch(route('admin.content.update', ['type' => 'programmes', 'record' => $program->id]), ['name' => 'Updated training', 'code_program_type_id' => $category, 'starts_at' => null])->assertRedirect();
+    $this->patch(route('admin.content.update', ['type' => 'programmes', 'record' => $program->id]), ['name' => 'Updated training', 'code_program_type_id' => $category, 'starts_at' => '2027-02-01T10:00', 'duration' => 8, 'duration_unit' => 'weeks'])->assertRedirect();
     $this->get(route('home'))->assertOk()->assertSeeText('New local announcement')->assertSeeText('A helpful programme.');
     $article = Article::sole();
     $this->patch(route('admin.content.update', ['type' => 'articles', 'record' => $article->id]), ['title' => $article->title, 'published_at' => null])->assertRedirect();

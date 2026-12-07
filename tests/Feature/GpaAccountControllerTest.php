@@ -4,6 +4,7 @@ use App\Models\Program;
 use App\Models\ProgramRegistration;
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
@@ -22,6 +23,8 @@ test('member sign-in queries the users table and routes members to their dashboa
 
 test('signup saves the selected account type and supplied organisation details locally', function () {
     Http::preventStrayRequests();
+    $this->seed(RoleSeeder::class);
+    Role::member();
     $this->post(route('gpa.account.store'), ['roleId' => 1, 'firstname' => 'Jordan', 'lastname' => 'Smith', 'organization' => 'Caribbean Youth Group', 'email' => 'jordan@example.com', 'telephone' => '555-0100', 'address' => 'Kingston', 'password' => 'member-password'])->assertRedirectToRoute('login');
 
     $user = User::sole();

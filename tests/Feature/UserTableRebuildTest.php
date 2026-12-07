@@ -46,11 +46,13 @@ test('rebuilding users removes linked account data and retains roles and contrac
     $this->assertModelExists($role);
     $this->assertDatabaseHas('contracts', ['id' => $contract->id, 'form_id' => null]);
 
-    $newUser = User::factory()->for($role)->create([
+    $newUser = User::factory()->for($role)->make([
         'first_name' => 'Jordan',
         'last_name' => 'Smith',
         'username' => 'jordan.smith',
     ]);
+    unset($newUser->telephone, $newUser->address);
+    $newUser->save();
     $this->assertSame($role->id, $newUser->fresh()->role->id);
     $this->assertDatabaseHas('users', ['id' => $newUser->id, 'username' => 'jordan.smith']);
 });

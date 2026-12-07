@@ -27,7 +27,12 @@ class User extends Authenticatable
 
     public function isMember(): bool
     {
-        return (int) $this->role_id === 4 || $this->role?->code === Role::MEMBER;
+        return $this->role?->code === Role::MEMBER;
+    }
+
+    public function hasCompleteMemberProfile(): bool
+    {
+        return filled($this->telephone) && filled($this->address);
     }
 
     public function isAdmin(): bool

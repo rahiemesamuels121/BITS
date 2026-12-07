@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\CodeWorkAndTravelApplicationStatus;
 use App\Models\User;
 use App\Models\WorkTravelApplication;
 use App\Services\GpaApplicationPdf;
+use App\Services\WorkTravelApplicationService;
 use DateTimeImmutable;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -25,29 +27,41 @@ class GpaWorkAndTravelController extends Controller
         return view('gpa.travel-registration', ['applicationForm' => config('gpa-application')]);
     }
 
+    public function memberApplication(Request $request): View|RedirectResponse
+    {
+        abort_unless($this->registeredApplication(), 403, 'Please register for Work & Travel first.');
+        if ($this->currentApplication()) {
+            return to_route('gpa.travel.review');
+        }
+
+        return view('gpa.travel-registration', ['applicationForm' => config('gpa-application'), 'memberWorkspace' => true]);
+    }
+
+    public function register(Request $request): RedirectResponse
+    {
+        WorkTravelApplication::firstOrCreate([
+            'user_id' => $request->user()->id, 'year' => config('gpa.application_year'),
+        ], ['stages' => []]);
+
+        return to_route('gpa.account.travel-application')->with('status', 'You are registered for Work & Travel. Complete your application below.');
+    }
+
     public function start(): RedirectResponse
     {
-        return to_route($this->currentApplication() ? 'gpa.travel.review' : 'gpa.travel.create');
+        return to_route($this->currentApplication() ? 'gpa.travel.review' : ($this->registeredApplication() ? 'gpa.account.travel-application' : 'gpa.travel.information'));
     }
 
     public function progress(): View
     {
-        $record = $this->currentApplication();
-        $stages = collect($record?->stages ?? [])->sortBy('displayorder')->values();
-        $completed = $stages->where('statuscode', 'COMPLETED')->count();
-        $active = $stages->firstWhere('statuscode', 'IN_PROGRESS');
-
         return view('gpa.travel-progress', [
-            'stages' => $stages, 'completed' => $completed,
-            'percentage' => $stages->isEmpty() ? 0 : (int) round(100 * $completed / $stages->count()),
-            'currentStage' => $active ?? $stages->first(fn (array $stage): bool => $stage['statuscode'] !== 'COMPLETED'),
-            'overallStatus' => $stages->isNotEmpty() && $completed === $stages->count() ? 'Completed' : ($active ? 'In Progress' : 'Not Started'),
-            'error' => null,
+            'application' => $this->registeredApplication(),
+            'workTravelStatuses' => CodeWorkAndTravelApplicationStatus::workflow(),
         ]);
     }
 
-    public function store(Request $request): JsonResponse|RedirectResponse
+    public function store(Request $request, WorkTravelApplicationService $applications): JsonResponse|RedirectResponse
     {
+        abort_unless($this->registeredApplication(), 403, 'Please register for Work & Travel first.');
         $form = config('gpa-application');
         $fields = $form['personal'] + $form['university'] + $form['programme'];
         foreach ([1, 2] as $contact) {
@@ -81,7 +95,7 @@ class GpaWorkAndTravelController extends Controller
             'PaymentReference' => ['required', 'string', 'max:100'],
             'SubmittedAt' => ['nullable', 'date_format:Y-m-d'],
             'Notes' => ['nullable', 'string', 'max:1000'],
-            'receipt' => ['required', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'extensions:jpg,jpeg,png,webp', 'max:5120'],
+            'receipt' => ['required', 'file', 'mimetypes:image/jpeg,image/png,image/webp,application/pdf', 'extensions:jpg,jpeg,png,webp,pdf', 'max:5120'],
             'FirstName' => ['required', 'string', 'max:255'],
             'LastName' => ['required', 'string', 'max:255'],
             'Email' => ['required', 'email', 'max:254'],
@@ -96,7 +110,7 @@ class GpaWorkAndTravelController extends Controller
         $validator = Validator::make($request->all(), $rules, [
             'ReturnDate.after_or_equal' => 'Return date must be on or after the departure date.',
             'initials.*.required' => 'Please initial all seven acknowledgements.',
-            'receipt.mimetypes' => 'Upload a JPG, PNG or WEBP image.',
+            'receipt.mimetypes' => 'Upload a JPG, PNG, WEBP image or PDF document.',
             'receipt.max' => 'Payment receipt must not exceed 5 MB.',
         ], array_map(fn (array $field): string => $field[0], $fields));
         if ($validator->fails()) {
@@ -107,7 +121,6 @@ class GpaWorkAndTravelController extends Controller
 
         $valid = $validator->validated();
         $application = array_replace(array_fill_keys(array_keys($fields), null), array_intersect_key($valid, $fields));
-        $application['Id'] = 0;
         $application['AllAcknowledgementsApproved'] = true;
         $application['ApplicantSignature'] = $valid['applicant_signature'];
         $application['SignatureDate'] = $valid['signature_date'];
@@ -128,7 +141,7 @@ class GpaWorkAndTravelController extends Controller
 
         $path = null;
         try {
-            $saved = DB::transaction(function () use ($request, $application, $payment, $valid, &$path): bool {
+            $saved = DB::transaction(function () use ($request, $application, $payment, $valid, $applications, &$path): bool {
                 User::query()->whereKey($request->user()->id)->lockForUpdate()->firstOrFail();
                 if ($this->currentApplication()) {
                     return false;
@@ -137,12 +150,10 @@ class GpaWorkAndTravelController extends Controller
                 if ($path === false) {
                     throw new \RuntimeException('The receipt could not be stored.');
                 }
-                WorkTravelApplication::create([
-                    'user_id' => $request->user()->id, 'year' => config('gpa.application_year'),
-                    'application' => array_change_key_case($application, CASE_LOWER),
-                    'payment' => $payment, 'receipt_path' => $path,
-                    'stages' => WorkTravelApplication::initialStages(),
-                ]);
+                $applications->create(
+                    $request->user()->id, (int) config('gpa.application_year'),
+                    array_change_key_case($application, CASE_LOWER), $payment, $path, $valid['receipt'],
+                );
 
                 return true;
             });
@@ -170,14 +181,14 @@ class GpaWorkAndTravelController extends Controller
         $record = $this->currentApplication();
         abort_unless($record, 404);
 
-        return view('gpa.travel-review', $this->reviewData($record->application));
+        return view('gpa.travel-review', $this->reviewData($record->applicationData()));
     }
 
     public function download(GpaApplicationPdf $pdf): Response
     {
         $record = $this->currentApplication();
         abort_unless($record, 404);
-        $review = $this->reviewData($record->application);
+        $review = $this->reviewData($record->applicationData());
 
         return response($pdf->render($review['name'], $review['sections']), 200, [
             'Content-Type' => 'application/pdf',
@@ -185,9 +196,14 @@ class GpaWorkAndTravelController extends Controller
         ]);
     }
 
-    private function currentApplication(): ?WorkTravelApplication
+    private function registeredApplication(): ?WorkTravelApplication
     {
         return WorkTravelApplication::query()->where('user_id', Auth::id())->where('year', config('gpa.application_year'))->first();
+    }
+
+    private function currentApplication(): ?WorkTravelApplication
+    {
+        return WorkTravelApplication::query()->where('user_id', Auth::id())->where('year', config('gpa.application_year'))->whereNotNull('submitted_at')->first();
     }
 
     private function submissionResponse(Request $request, string $message, int $status): JsonResponse|RedirectResponse

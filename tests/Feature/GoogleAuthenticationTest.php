@@ -2,6 +2,7 @@
 
 use App\Models\Role;
 use App\Models\User;
+use Database\Seeders\RoleSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as ClientRequest;
 use Illuminate\Support\Facades\Http;
@@ -41,7 +42,8 @@ function googleCallbackFor(TestCase $test, array $start = []): string
 }
 
 test('a verified Google signup creates one member account and a later sign-in reuses it', function () {
-    Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
+    $this->seed(RoleSeeder::class);
+    $memberRole = Role::member();
     fakeGoogleIdentity();
     $this->get(route('login'))->assertSeeText('Continue with Google');
     $this->get(route('login', ['portal' => 'client']))->assertDontSeeText('Continue with Google');
@@ -98,6 +100,8 @@ test('Google sign-in requires the matching session and verified email', function
 });
 
 test('Google cannot claim an existing account by email or restore disabled access', function (string $kind) {
+    $this->seed(RoleSeeder::class);
+    Role::member();
     fakeGoogleIdentity();
     $user = User::factory()->create(['email' => 'alex@example.org']);
     if ($kind !== 'password') {
@@ -120,12 +124,13 @@ test('unconfigured Google sign-up leaves password login available', function () 
 });
 
 test('Google signup from the member login assigns the member role', function () {
-    Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
+    $this->seed(RoleSeeder::class);
+    $memberRole = Role::member();
     fakeGoogleIdentity();
 
     $this->get(googleCallbackFor($this))->assertRedirect(route('gpa.account.dashboard'));
 
-    $this->assertDatabaseHas('users', ['email' => 'alex@example.org', 'role_id' => 4]);
+    $this->assertDatabaseHas('users', ['email' => 'alex@example.org', 'role_id' => $memberRole->id]);
     $this->assertAuthenticated();
 });
 

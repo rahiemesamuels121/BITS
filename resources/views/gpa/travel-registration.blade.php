@@ -1,8 +1,8 @@
-@extends('layouts.gpa')
+@extends(($memberWorkspace ?? false) ? 'layouts.gpa-dashboard' : 'layouts.gpa')
 
 @section('title', 'Work and Travel Registration 2027')
 
-@section('content')
+@section(($memberWorkspace ?? false) ? 'dashboard-content' : 'content')
     @inject('memberSession', 'App\Services\Auth\GpaSession')
     <header class="gpa-page-hero gpa-wizard-header">
         <div class="gpa-container">
@@ -83,9 +83,9 @@
                     <label class="gpa-field">Date of payment<input type="date" name="SubmittedAt"></label>
                     <label class="gpa-field gpa-span">Notes (optional)<textarea name="Notes" maxlength="1000" rows="3"></textarea></label>
                     <div class="gpa-field gpa-span gpa-receipt">
-                        <label for="payment-receipt">Photograph of payment receipt <span aria-hidden="true">*</span></label>
-                        <input type="file" name="receipt" id="payment-receipt" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" required>
-                        <small>JPG, PNG or WEBP; 5 MB maximum. Ensure all transaction details are legible.</small>
+                        <label for="payment-receipt">Payment receipt document <span aria-hidden="true">*</span></label>
+                        <input type="file" name="receipt" id="payment-receipt" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" required>
+                        <small>JPG, PNG, WEBP or PDF; 5 MB maximum. Ensure all transaction details are legible.</small>
                         <p data-gpa-receipt-selected aria-live="polite" hidden></p>
                         <button type="button" class="gpa-button gpa-button-outline" data-gpa-remove-receipt hidden>Remove receipt</button>
                     </div>

@@ -64,7 +64,7 @@ class UserAccountTest extends TestCase
     {
         $this->seed(RoleSeeder::class);
 
-        $this->artisan('user:create', ['--name' => 'Admin', '--email' => 'admin@example.com', '--role' => Role::ADMIN])
+        $this->artisan('user:create', ['--name' => 'Admin', '--email' => 'admin@example.com', '--role' => Role::AGENCY])
             ->expectsQuestion('Password (at least 12 characters)', 'a-strong-password')
             ->expectsQuestion('Confirm password', 'a-different-password')
             ->expectsOutputToContain('confirmation does not match')

@@ -10,8 +10,22 @@ use Tests\TestCase;
 
 uses(TestCase::class, RefreshDatabase::class);
 
+test('a nonmember role assigned id four by the database does not grant member access', function () {
+    foreach ([Role::AGENCY, Role::ADMIN, Role::APPLICANT] as $code) {
+        Role::query()->create(['code' => $code, 'name' => ucfirst($code)]);
+    }
+    $staffRole = Role::query()->create(['code' => Role::STAFF, 'name' => 'Staff']);
+    $staff = User::factory()->for($staffRole)->create();
+    expect($staffRole->id)->toBe(4);
+
+    $this->actingAs($staff)->get(route('gpa.account.dashboard'))->assertRedirectToRoute('dashboard');
+    $this->get(route('gpa.travel.review'))->assertForbidden();
+
+    expect(app(GpaSession::class)->current())->toBeNull();
+});
+
 test('database members reach the member dashboard through either password login form', function (string $route, string $emailField) {
-    $role = Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
+    $role = Role::member();
     $user = User::factory()->for($role)->create(['password' => 'member-password']);
     Http::preventStrayRequests();
 
@@ -29,7 +43,7 @@ test('database members reach the member dashboard through either password login 
 
 test('the middleware uses the latest database role when choosing the dashboard', function () {
     $user = User::factory()->create();
-    $member = Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
+    $member = Role::member();
     $this->actingAs($user);
     DB::table('users')->where('id', $user->id)->update(['role_id' => $member->id]);
 
@@ -41,7 +55,7 @@ test('the middleware uses the latest database role when choosing the dashboard',
 });
 
 test('local members can browse the database programme catalogue without an API token', function () {
-    $role = Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
+    $role = Role::member();
     $user = User::factory()->for($role)->create();
     $category = DB::table('code_program_type')->insertGetId(['name' => 'Training']);
     DB::table('programs')->insert(['name' => 'Regional Training', 'description' => 'Practical skills.', 'code_program_type_id' => $category]);
@@ -51,12 +65,12 @@ test('local members can browse the database programme catalogue without an API t
         ->assertSeeText('Regional Training')->assertSeeText('Practical skills.')
         ->assertSeeText('Upcoming programmes')->assertSeeText('Previous programmes');
 
-    expect(app(GpaSession::class)->current()['id'])->toBe($user->id);
+    expect(app(GpaSession::class)->current())->toBe(['id' => $user->id, 'name' => $user->name, 'role' => (string) $role->id]);
     Http::assertNothingSent();
 });
 
 test('local members can sign out through the member dashboard', function () {
-    $role = Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
+    $role = Role::member();
     $user = User::factory()->for($role)->create();
 
     $this->actingAs($user)->post(route('gpa.account.logout'))->assertRedirectToRoute('home');
@@ -66,7 +80,7 @@ test('local members can sign out through the member dashboard', function () {
 });
 
 test('local member login rejects an incorrect password without falling back to the API', function () {
-    $role = Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
+    $role = Role::member();
     $user = User::factory()->for($role)->create(['password' => 'correct-password']);
     Http::preventStrayRequests();
 
@@ -78,7 +92,7 @@ test('local member login rejects an incorrect password without falling back to t
 });
 
 test('inactive and deleted database accounts cannot sign in through member login', function (string $status) {
-    $role = Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
+    $role = Role::member();
     $user = User::factory()->for($role)->create(['password' => 'member-password', 'is_active' => $status !== 'inactive']);
     if ($status === 'deleted') {
         $user->delete();
@@ -117,7 +131,7 @@ test('database nonmembers retain their correct dashboard after member-form login
 })->with([Role::AGENCY, Role::ADMIN, Role::STAFF]);
 
 test('an account deactivated during its session cannot enter the member dashboard', function () {
-    $role = Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
+    $role = Role::member();
     $user = User::factory()->for($role)->create();
     $this->actingAs($user);
     DB::table('users')->where('id', $user->id)->update(['is_active' => false]);
@@ -128,7 +142,7 @@ test('an account deactivated during its session cannot enter the member dashboar
 });
 
 test('member analytics show real catalogue totals and category shares', function () {
-    $role = Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
+    $role = Role::member();
     $user = User::factory()->for($role)->create();
     $training = DB::table('code_program_type')->insertGetId(['name' => 'Training']);
     $mobility = DB::table('code_program_type')->insertGetId(['name' => 'Youth Mobility']);
@@ -146,7 +160,7 @@ test('member analytics show real catalogue totals and category shares', function
 });
 
 test('member analytics show a helpful empty state when the catalogue is empty', function () {
-    $role = Role::query()->forceCreate(['id' => 4, 'code' => Role::MEMBER, 'name' => 'Member']);
+    $role = Role::member();
     $user = User::factory()->for($role)->create();
 
     $this->actingAs($user)->get(route('gpa.account.dashboard'))->assertOk()

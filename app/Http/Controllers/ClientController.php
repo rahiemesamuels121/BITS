@@ -30,7 +30,7 @@ class ClientController extends Controller
     public function create()
     {
         return view('clients.create', [
-            'roles' => Role::query()->where('code', '!=', Role::ADMIN)->orderBy('name')->get(),
+            'roles' => Role::query()->where('code', Role::AGENCY)->orderBy('name')->get(),
         ]);
     }
 
@@ -42,10 +42,10 @@ class ClientController extends Controller
             'email' => ['required', 'email', 'max:254', 'unique:users,email', 'unique:clients,email'],
             'password' => ['required', 'string', 'max:72', 'confirmed', Password::min(12)],
             'is_active' => ['required', 'boolean'],
-            'role_id' => ['required', 'integer', Rule::exists('roles', 'id')->whereNot('code', Role::ADMIN)],
+            'role_id' => ['sometimes', 'required', 'integer', Rule::exists('roles', 'id')->where('code', Role::AGENCY)],
         ]);
         DB::transaction(function () use ($data) {
-            $role = Role::query()->findOrFail($data['role_id']);
+            $role = Role::query()->where('code', Role::AGENCY)->firstOrFail();
             $client = new User(collect($data)->only(['name', 'email', 'password'])->all());
             $client->role()->associate($role);
             $client->is_active = (bool) $data['is_active'];
@@ -80,7 +80,7 @@ class ClientController extends Controller
 
         return view('clients.edit', [
             'client' => $client,
-            'roles' => Role::query()->orderBy('name')->get(),
+            'roles' => Role::query()->where('code', Role::AGENCY)->orderBy('name')->get(),
         ]);
     }
 
@@ -92,7 +92,7 @@ class ClientController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:254', Rule::unique('users', 'email')->ignore($client->id), Rule::unique('clients', 'email')->ignore($client->clientAccount?->id)],
             'password' => ['nullable', 'string', 'max:72', 'confirmed', Password::min(12)],
-            'role_id' => ['sometimes', 'required', 'integer', Rule::exists('roles', 'id')],
+            'role_id' => ['sometimes', 'required', 'integer', Rule::exists('roles', 'id')->where('code', Role::AGENCY)],
         ]);
         DB::transaction(function () use ($client, $data) {
             $client = User::query()->lockForUpdate()->findOrFail($client->id);

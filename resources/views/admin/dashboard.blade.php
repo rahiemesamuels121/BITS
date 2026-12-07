@@ -72,4 +72,5 @@
             </tbody></table></div>
         </section>
     </div>
+    @include('partials.admin.pending-work-travel')
 @endsection

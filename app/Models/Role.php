@@ -19,6 +19,16 @@ class Role extends Model
 
     public const string MEMBER = 'member';
 
+    public const int MEMBER_ID = 4;
+
+    public static function signupMember(): self
+    {
+        $role = self::query()->whereKey(self::MEMBER_ID)->where('code', self::MEMBER)->first();
+        abort_unless($role, 503, 'Member registration is temporarily unavailable.');
+
+        return $role;
+    }
+
     public static function member(): self
     {
         return self::firstOrCreate(['code' => self::MEMBER], ['name' => 'Member']);

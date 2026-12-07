@@ -21,6 +21,7 @@ if ('IntersectionObserver' in window && typeof Element.prototype.animate === 'fu
         '.about-symbol',
         '.about-copy',
         '.auth-card',
+        '.gpa-process > li',
     ].join(', ');
     const revealed = new WeakSet();
 
@@ -45,7 +46,12 @@ if ('IntersectionObserver' in window && typeof Element.prototype.animate === 'fu
 
                 const siblings = [...element.parentElement.children]
                     .filter((sibling) => sibling.matches(revealSelector));
-                const delay = Math.min(siblings.indexOf(element), 3) * 85;
+                const isJourneyStep = element.matches('.gpa-process > li');
+                const delay = Math.min(siblings.indexOf(element), 3) * (isJourneyStep ? 170 : 85);
+                if (isJourneyStep) {
+                    element.style.setProperty('--journey-delay', `${delay}ms`);
+                    element.classList.add('gpa-step-revealed');
+                }
                 const animation = element.animate([
                     { opacity: 0, translate: '0 24px' },
                     { opacity: 1, translate: '0 0' },

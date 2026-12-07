@@ -35,7 +35,7 @@ class RedirectToRoleDashboard
                 if ($account->isMember() && $request->routeIs('dashboard', 'login', 'gpa.account.login')) {
                     return to_route('gpa.account.dashboard');
                 }
-                if (! $account->isMember() && $request->routeIs('gpa.account.dashboard', 'gpa.account.programs')) {
+                if (! $account->isMember() && $request->routeIs('gpa.account.dashboard', 'gpa.account.programs', 'gpa.account.services')) {
                     return to_route('dashboard');
                 }
             }
@@ -54,7 +54,8 @@ class RedirectToRoleDashboard
 
                 if ($account->isMember()) {
                     $destination = strtok($response->getTargetUrl(), '?');
-                    if (in_array($destination, [route('gpa.program-registration.create'), route('gpa.travel.start'), route('gpa.travel.create'), route('gpa.travel.progress'), route('gpa.travel.review'), route('gpa.account.programs')], true)) {
+                    $isServiceRegistration = preg_match('#^'.preg_quote(url('/service-registration'), '#').'/[0-9]+$#', $destination) === 1;
+                    if ($isServiceRegistration || in_array($destination, [route('gpa.program-registration.create'), route('gpa.travel.start'), route('gpa.travel.create'), route('gpa.travel.progress'), route('gpa.travel.review'), route('gpa.account.programs'), route('gpa.account.services'), route('gpa.account.work-travel')], true)) {
                         return $response;
                     }
 
